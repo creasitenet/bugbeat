@@ -1,26 +1,26 @@
-# Logswire self-hosted stack: PostgreSQL + app + background probe loop.
+# Bugbeat self-hosted stack: PostgreSQL + app + background probe loop.
 #
 # Run:
 #   cp .env.example .env
 #   docker compose up -d --build
-#   docker compose exec logswire bin/console app:owner:create <username>
+#   docker compose exec bugbeat bin/console app:owner:create <username>
 #
 # Then point any Sentry SDK DSN at http://<host>:8080/<slug> (host port = APP_HTTP_PORT).
 
-name: logswire
+name: bugbeat
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: logswire-postgres
+    container_name: bugbeat-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-logswire}
-      POSTGRES_USER: ${POSTGRES_USER:-logswire}
+      POSTGRES_DB: ${POSTGRES_DB:-bugbeat}
+      POSTGRES_USER: ${POSTGRES_USER:-bugbeat}
       # Required: set a strong value in .env before the first `docker compose up`.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
     volumes:
-      - logswire-pgdata:/var/lib/postgresql/data
+      - bugbeat-pgdata:/var/lib/postgresql/data
     ports:
       # Localhost only: used by `composer test-pg` and psql, never exposed publicly.
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
@@ -33,21 +33,21 @@ services:
         max-file: "3"
     mem_limit: 512m
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-logswire} -d ${POSTGRES_DB:-logswire}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bugbeat} -d ${POSTGRES_DB:-bugbeat}"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 10s
-    # Internal only (hostname `postgres` on logswire-net). Never join the proxy network.
+    # Internal only (hostname `postgres` on bugbeat-net). Never join the proxy network.
     networks:
-      - logswire-net
+      - bugbeat-net
 
-  logswire:
+  bugbeat:
     build:
       context: .
       dockerfile: Dockerfile
-    image: ${LOGSWIRE_IMAGE:-logswire:prod}
-    container_name: logswire
+    image: ${BUGBEAT_IMAGE:-bugbeat:prod}
+    container_name: bugbeat
     restart: unless-stopped
     depends_on:
       postgres:
@@ -57,19 +57,19 @@ services:
       # Put a TLS proxy in front (see README), or publish a different bind address
       # explicitly if you really need direct LAN access.
       # Case 2 (NPM on shared Docker network): uncomment `proxy-tier` below and point
-      # NPM at `http://logswire:8080`; the host mapping can then be removed entirely.
+      # NPM at `http://bugbeat:8080`; the host mapping can then be removed entirely.
       - "127.0.0.1:${APP_HTTP_PORT:-8080}:8080"
     env_file:
       - .env
     environment:
       APP_ENV: ${APP_ENV:-prod}
       APP_DEBUG: ${APP_DEBUG:-0}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-logswire}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-logswire}?serverVersion=16&charset=utf8
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bugbeat}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-bugbeat}?serverVersion=16&charset=utf8
       RETENTION_STATE_FILE: /data/.retention_last_run
       LOCK_DSN: flock:///data/locks
     volumes:
       # Named volume: avoids host ./var/data owned by root/deploy user (session mkdir as www-data).
-      - logswire-runtime:/data
+      - bugbeat-runtime:/data
       - ./var/backups:/app/var/backups
     security_opt:
       - no-new-privileges:true
@@ -87,20 +87,20 @@ services:
       retries: 5
       start_period: 60s
     networks:
-      - logswire-net
+      - bugbeat-net
       # - proxy-tier
 
   # Uptime checks run outside the web process so a busy app never delays probes.
-  # LOGSWIRE_ROLE tells the entrypoint to skip migrations and FrankenPHP.
+  # BUGBEAT_ROLE tells the entrypoint to skip migrations and FrankenPHP.
   probe:
     build:
       context: .
       dockerfile: Dockerfile
-    image: ${LOGSWIRE_IMAGE:-logswire:prod}
-    container_name: logswire-probe
+    image: ${BUGBEAT_IMAGE:-bugbeat:prod}
+    container_name: bugbeat-probe
     restart: unless-stopped
     depends_on:
-      logswire:
+      bugbeat:
         condition: service_healthy
     command: ["php", "bin/console", "app:probe:loop", "--no-interaction"]
     env_file:
@@ -108,12 +108,12 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-prod}
       APP_DEBUG: ${APP_DEBUG:-0}
-      LOGSWIRE_ROLE: probe
-      DATABASE_URL: postgresql://${POSTGRES_USER:-logswire}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-logswire}?serverVersion=16&charset=utf8
+      BUGBEAT_ROLE: probe
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bugbeat}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-bugbeat}?serverVersion=16&charset=utf8
       RETENTION_STATE_FILE: /data/.retention_last_run
       LOCK_DSN: flock:///data/locks
     volumes:
-      - logswire-runtime:/data
+      - bugbeat-runtime:/data
     security_opt:
       - no-new-privileges:true
     logging:
@@ -132,18 +132,18 @@ services:
       retries: 3
       start_period: 90s
     networks:
-      - logswire-net
+      - bugbeat-net
 
   # Messenger + Symfony Scheduler: error/uptime retention prune, outbound alerts.
   worker:
     build:
       context: .
       dockerfile: Dockerfile
-    image: ${LOGSWIRE_IMAGE:-logswire:prod}
-    container_name: logswire-worker
+    image: ${BUGBEAT_IMAGE:-bugbeat:prod}
+    container_name: bugbeat-worker
     restart: unless-stopped
     depends_on:
-      logswire:
+      bugbeat:
         condition: service_healthy
     command:
       [
@@ -162,12 +162,12 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-prod}
       APP_DEBUG: ${APP_DEBUG:-0}
-      LOGSWIRE_ROLE: worker
-      DATABASE_URL: postgresql://${POSTGRES_USER:-logswire}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-logswire}?serverVersion=16&charset=utf8
+      BUGBEAT_ROLE: worker
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bugbeat}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-bugbeat}?serverVersion=16&charset=utf8
       RETENTION_STATE_FILE: /data/.retention_last_run
       LOCK_DSN: flock:///data/locks
     volumes:
-      - logswire-runtime:/data
+      - bugbeat-runtime:/data
     security_opt:
       - no-new-privileges:true
     logging:
@@ -184,18 +184,18 @@ services:
       retries: 3
       start_period: 120s
     networks:
-      - logswire-net
+      - bugbeat-net
 
 networks:
-  logswire-net:
+  bugbeat-net:
     driver: bridge
   # Case 2: uncomment so a reverse proxy (NPM, Traefik, …) on the same external
-  # network can reach service hostname `logswire` (container_name below).
+  # network can reach service hostname `bugbeat` (container_name below).
   # Create once on the host if needed: docker network create proxy-tier
   # Other installs may use another name — set `name:` accordingly.
   # proxy-tier:
   #   external: true
 
 volumes:
-  logswire-pgdata:
-  logswire-runtime:
+  bugbeat-pgdata:
+  bugbeat-runtime:

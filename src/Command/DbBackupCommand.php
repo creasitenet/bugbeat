@@ -50,7 +50,7 @@ final class DbBackupCommand extends PostgresToolCommand
         $destination = $input->getOption('output');
         if (!\is_string($destination) || $destination === '') {
             $stamp = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Ymd-His');
-            $destination = Path::join($this->projectDir, 'var', 'backups', 'logswire-'.$stamp.'.sql');
+            $destination = Path::join($this->projectDir, 'var', 'backups', 'bugbeat-'.$stamp.'.sql');
         }
 
         $filesystem = new Filesystem();

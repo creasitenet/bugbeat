@@ -16,20 +16,20 @@ use Symfony\Component\Uid\Uuid;
  * Replays the bucket UPSERT on PostgreSQL: the same SQL must not raise the
  * "column reference is ambiguous" error that SQLite silently tolerates.
  *
- * Opt-in: run `composer test-pg` (or set LOGSWIRE_PG_DSN) against a scratch
+ * Opt-in: run `composer test-pg` (or set BUGBEAT_PG_DSN) against a scratch
  * database. The table is created in a throw-away schema, never in public.
  */
 final class MetricBucketWriterPostgresTest extends TestCase
 {
-    private const string SCHEMA = 'logswire_upsert_test';
+    private const string SCHEMA = 'bugbeat_upsert_test';
 
     private ?Connection $db = null;
 
     protected function setUp(): void
     {
-        $dsn = $_SERVER['LOGSWIRE_PG_DSN'] ?? getenv('LOGSWIRE_PG_DSN');
+        $dsn = $_SERVER['BUGBEAT_PG_DSN'] ?? getenv('BUGBEAT_PG_DSN');
         if (!\is_string($dsn) || $dsn === '') {
-            self::markTestSkipped('Set LOGSWIRE_PG_DSN (or run composer test-pg) to replay the UPSERT on PostgreSQL.');
+            self::markTestSkipped('Set BUGBEAT_PG_DSN (or run composer test-pg) to replay the UPSERT on PostgreSQL.');
         }
 
         // DBAL 4 no longer understands a bare "url" parameter: the DSN must be

@@ -56,13 +56,13 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: logswire
-          POSTGRES_USER: logswire
-          POSTGRES_PASSWORD: logswire
+          POSTGRES_DB: bugbeat
+          POSTGRES_USER: bugbeat
+          POSTGRES_PASSWORD: bugbeat
         ports:
           - 5433:5432
         options: >-
-          --health-cmd "pg_isready -U logswire -d logswire"
+          --health-cmd "pg_isready -U bugbeat -d bugbeat"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
@@ -93,4 +93,4 @@ jobs:
       - name: Replay the bucket UPSERT on PostgreSQL
         run: composer test-pg
         env:
-          LOGSWIRE_PG_DSN: postgresql://logswire:logswire@127.0.0.1:5433/logswire
+          BUGBEAT_PG_DSN: postgresql://bugbeat:bugbeat@127.0.0.1:5433/bugbeat

@@ -17,7 +17,7 @@ final class NoNativeConfirmTest extends TestCase
 
     public function testAppScriptDoesNotUseNativeDialogs(): void
     {
-        $js = (string) file_get_contents(self::ROOT.'/public/js/logswire.js');
+        $js = (string) file_get_contents(self::ROOT.'/public/js/bugbeat.js');
 
         self::assertStringNotContainsString('window.confirm', $js);
         self::assertStringNotContainsString('alert(', $js);

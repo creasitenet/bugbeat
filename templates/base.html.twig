@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Logswire{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Lightweight self-hosted error tracking, ready in one Docker container.{% endblock %}">
+    <title>{% block title %}Bugbeat{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Lightweight self-hosted error tracking and uptime monitoring, ready in one Docker container.{% endblock %}">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Logswire">
+    <meta property="og:site_name" content="Bugbeat">
     <meta property="og:title" content="{% block og_title %}{{ block('title') }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ block('meta_description') }}{% endblock %}">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
@@ -19,7 +19,7 @@
     <link rel="preload" href="{{ asset('fonts/jetbrains-mono.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261120a">
     <script src="{{ asset('js/htmx.min.js') }}?v=2.0.4" defer></script>
-    <script src="{{ asset('js/logswire.js') }}?v=20261120b" defer></script>
+    <script src="{{ asset('js/bugbeat.js') }}?v=20261120b" defer></script>
     {% block head %}{% endblock %}
 </head>
 {% set current_route = app.request.attributes.get('_route') %}
@@ -27,7 +27,7 @@
 {% if app.user %}
     <div class="app-shell">
         <aside class="app-sidebar" aria-label="Main navigation">
-            <a class="brand brand-sidebar" href="{{ path('dashboard') }}">logswire<span>.</span></a>
+            <a class="brand brand-sidebar" href="{{ path('dashboard') }}">bugbeat<span>.</span></a>
             <nav class="sidebar-nav">
                 <a class="sidebar-link {{ current_route == 'dashboard' ? 'is-active' : '' }}"
                    href="{{ path('dashboard') }}">

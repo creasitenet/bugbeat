@@ -1,20 +1,23 @@
 {
-    "name": "logswire/logswire",
-    "description": "Self-hosted Sentry-compatible error tracker.",
+    "name": "bugbeat/bugbeat",
+    "description": "Lightweight self-hosted Sentry-compatible error tracker with uptime monitors.",
     "type": "project",
     "license": "MIT",
-    "homepage": "https://github.com/creasitenet/logswire",
+    "homepage": "https://github.com/creasitenet/bugbeat",
     "keywords": [
         "sentry",
         "error-tracking",
         "self-hosted",
+        "lightweight",
+        "php",
         "symfony",
+        "postgresql",
         "observability",
         "uptime"
     ],
     "support": {
-        "issues": "https://github.com/creasitenet/logswire/issues",
-        "source": "https://github.com/creasitenet/logswire"
+        "issues": "https://github.com/creasitenet/bugbeat/issues",
+        "source": "https://github.com/creasitenet/bugbeat"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
@@ -89,7 +92,7 @@
             "@auto-scripts"
         ],
         "test": "phpunit",
-        "test-pg": "LOGSWIRE_PG_DSN=${LOGSWIRE_PG_DSN:-postgresql://logswire:logswire@127.0.0.1:5433/logswire} phpunit --filter MetricBucketWriterPostgresTest",
+        "test-pg": "BUGBEAT_PG_DSN=${BUGBEAT_PG_DSN:-postgresql://bugbeat:bugbeat@127.0.0.1:5433/bugbeat} phpunit --filter MetricBucketWriterPostgresTest",
         "phpstan": "phpstan analyse --memory-limit=512M",
         "qa": [
             "@phpstan",

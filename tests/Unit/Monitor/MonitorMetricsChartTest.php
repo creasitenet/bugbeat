@@ -80,7 +80,7 @@ final class MonitorMetricsChartTest extends TestCase
         ]);
 
         // A single failed probe must stay visible: both states fill the band,
-        // only the colour differs (as on the SaaS heartbeat).
+        // only the colour differs (as on the heartbeat view).
         self::assertCount(2, $chart['bars']);
         foreach ($chart['bars'] as $bar) {
             self::assertSame(4.0, $bar['y']);

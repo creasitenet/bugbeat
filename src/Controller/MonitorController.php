@@ -30,7 +30,7 @@ final class MonitorController extends AbstractController
     public function list(Request $request): Response
     {
         $view = [
-            'title' => 'Monitors — Logswire',
+            'title' => 'Monitors — Bugbeat',
             'monitors' => $this->presenter->listRows($this->monitors->list()),
         ];
 
@@ -56,7 +56,7 @@ final class MonitorController extends AbstractController
                 $monitor = $this->monitors->create($form['name'], $form['url'], $form['interval_sec']);
             } catch (BadRequestHttpException $e) {
                 return $this->render('monitors/new.html.twig', [
-                    'title' => 'New monitor — Logswire',
+                    'title' => 'New monitor — Bugbeat',
                     'error' => $e->getMessage(),
                     'form' => $form,
                 ]);
@@ -68,7 +68,7 @@ final class MonitorController extends AbstractController
         }
 
         return $this->render('monitors/new.html.twig', [
-            'title' => 'New monitor — Logswire',
+            'title' => 'New monitor — Bugbeat',
             'error' => null,
             'form' => $form,
         ]);
@@ -80,7 +80,7 @@ final class MonitorController extends AbstractController
         $monitor = $this->monitors->get($id);
 
         return $this->render('monitors/detail.html.twig', [
-            'title' => $monitor->getName().' — Logswire',
+            'title' => $monitor->getName().' — Bugbeat',
             ...$this->presenter->detail($monitor, $request->query->getString('range')),
         ]);
     }
@@ -122,7 +122,7 @@ final class MonitorController extends AbstractController
                 );
             } catch (BadRequestHttpException $e) {
                 return $this->render('monitors/edit.html.twig', [
-                    'title' => 'Edit '.$monitor->getName().' — Logswire',
+                    'title' => 'Edit '.$monitor->getName().' — Bugbeat',
                     'error' => $e->getMessage(),
                     'form' => $form + ['enabled' => $enabled],
                     'monitor' => MonitorService::viewData($monitor),
@@ -135,7 +135,7 @@ final class MonitorController extends AbstractController
         }
 
         return $this->render('monitors/edit.html.twig', [
-            'title' => 'Edit '.$monitor->getName().' — Logswire',
+            'title' => 'Edit '.$monitor->getName().' — Bugbeat',
             'error' => null,
             'form' => [
                 'name' => $monitor->getName(),

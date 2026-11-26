@@ -34,7 +34,7 @@ final class SettingsController extends AbstractController
         $lastRun = $this->retention->lastRunAt();
 
         return $this->render('settings/index.html.twig', [
-            'title' => 'Settings — Logswire',
+            'title' => 'Settings — Bugbeat',
             'telegram' => [
                 'configured' => $this->telegram->isConfigured(),
                 'token_mask' => $this->telegram->maskedBotToken(),
@@ -55,7 +55,7 @@ final class SettingsController extends AbstractController
         $this->guardCsrf($request, self::CSRF_TOKEN);
 
         $result = $this->telegram->notify(
-            "Logswire test — Telegram alerts are working.\nTime (UTC): ".gmdate('Y-m-d H:i:s'),
+            "Bugbeat test — Telegram alerts are working.\nTime (UTC): ".gmdate('Y-m-d H:i:s'),
         );
 
         if ($result['sent'] ?? false) {

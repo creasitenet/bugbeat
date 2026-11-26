@@ -7,7 +7,7 @@ framework:
         cookie_secure: auto
         cookie_samesite: lax
         cookie_httponly: true
-        name: LOGSWIRESESSID
+        name: BUGBEATSESSID
 
 # Reverse proxy — set TRUSTED_PROXIES to the proxy IP/CIDR in prod .env
 when@prod:

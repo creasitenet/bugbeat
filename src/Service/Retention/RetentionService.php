@@ -27,7 +27,7 @@ final class RetentionService
     public function runOnce(): array
     {
         if ($this->retentionDays <= 0) {
-            $this->logger->info('Retention cleanup skipped (LOGSWIRE_RETENTION_DAYS <= 0)');
+            $this->logger->info('Retention cleanup skipped (BUGBEAT_RETENTION_DAYS <= 0)');
 
             return ['events_deleted' => 0, 'issues_deleted' => 0];
         }

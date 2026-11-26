@@ -40,7 +40,7 @@
                             {% endif %}
                         </dd>
                         <dt>Window</dt>
-                        <dd><code>{{ retention.days }} days</code> (<code>LOGSWIRE_RETENTION_DAYS</code> in <code>.env</code>)</dd>
+                        <dd><code>{{ retention.days }} days</code> (<code>BUGBEAT_RETENTION_DAYS</code> in <code>.env</code>)</dd>
                         <dt>Last run (UTC)</dt>
                         <dd>
                             <code>
@@ -53,7 +53,7 @@
                         </dd>
                     </dl>
                     <p class="muted small">
-                        Set <code>LOGSWIRE_RETENTION_DAYS=0</code> to disable; restart after changes.
+                        Set <code>BUGBEAT_RETENTION_DAYS=0</code> to disable; restart after changes.
                         Force a full prune: <code>bin/console app:retention:cleanup</code>.
                     </p>
                 </section>
@@ -116,7 +116,7 @@
             </dl>
 
             <p class="muted small">
-                <code>LOGSWIRE_TELEGRAM_BOT_TOKEN</code> and <code>LOGSWIRE_TELEGRAM_CHAT_ID</code> in <code>.env</code>, then restart.
+                <code>BUGBEAT_TELEGRAM_BOT_TOKEN</code> and <code>BUGBEAT_TELEGRAM_CHAT_ID</code> in <code>.env</code>, then restart.
             </p>
 
             <form method="post" action="{{ path('settings_telegram_test') }}" class="inline-form settings-form">

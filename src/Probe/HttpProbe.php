@@ -18,7 +18,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  */
 final class HttpProbe
 {
-    private const USER_AGENT = 'LogswireUptime/1.0';
+    private const USER_AGENT = 'BugbeatUptime/1.0';
     private const MAX_REDIRECTS = 10;
 
     public function __construct(

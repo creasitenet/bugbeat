@@ -21,7 +21,7 @@ docker compose down -v --remove-orphans
 ok "stack removed"
 
 bold "2. Start stack (migrations on boot)"
-docker compose up -d --build logswire
+docker compose up -d --build bugbeat
 
 BASE_URL="${BASE_URL:-http://localhost:8080}"
 for _ in $(seq 1 60); do

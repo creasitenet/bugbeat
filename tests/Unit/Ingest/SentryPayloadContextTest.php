@@ -37,7 +37,7 @@ final class SentryPayloadContextTest extends TestCase
             'request' => [
                 'url' => 'https://api.example.com/orders',
                 'method' => 'POST',
-                'headers' => ['User-Agent' => 'LogswireTest/1.0'],
+                'headers' => ['User-Agent' => 'BugbeatTest/1.0'],
                 'env' => ['REMOTE_ADDR' => '203.0.113.10'],
             ],
             'contexts' => ['os' => ['name' => 'Linux']],
@@ -45,7 +45,7 @@ final class SentryPayloadContextTest extends TestCase
 
         self::assertSame('POST', $context['requestMethod']);
         self::assertSame('203.0.113.10', $context['clientIp']);
-        self::assertSame('LogswireTest/1.0', $context['userAgent']);
+        self::assertSame('BugbeatTest/1.0', $context['userAgent']);
         self::assertSame('Linux', $context['osName']);
     }
 

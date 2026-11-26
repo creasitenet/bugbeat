@@ -36,7 +36,7 @@ if [[ -z "$SMOKE_PASSWORD" ]]; then
   fi
 fi
 
-dc() { docker compose exec -T logswire "$@"; }
+dc() { docker compose exec -T bugbeat "$@"; }
 
 bold "1. Health"
 HEALTH=$(curl -fsS "${BASE_URL}/healthz") || fail "healthz unreachable (is docker compose up?)"

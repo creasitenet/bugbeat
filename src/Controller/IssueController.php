@@ -66,7 +66,7 @@ final class IssueController extends AbstractController
         );
 
         $view = [
-            'title' => 'Issues — Logswire',
+            'title' => 'Issues — Bugbeat',
             'items' => array_map($this->issues->serializeListItem(...), $items),
             'filters' => $filters->query(),
             'filters_active' => $filters->isActive(),
@@ -98,7 +98,7 @@ final class IssueController extends AbstractController
         $issue = $this->issues->get($this->uuidOr404($id));
 
         return $this->render('issues/detail.html.twig', [
-            'title' => ($issue->getTitle() ?: 'Issue').' — Logswire',
+            'title' => ($issue->getTitle() ?: 'Issue').' — Bugbeat',
             'issue' => $this->issues->serializeDetail($issue),
         ]);
     }

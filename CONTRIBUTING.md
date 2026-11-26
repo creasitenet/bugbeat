@@ -14,10 +14,10 @@ composer test-pg       # replays the bucket UPSERT on PostgreSQL (opt-in)
 ./scripts/smoke-sentry.sh   # needs Docker up + .env
 ```
 
-PHPUnit uses a file-backed SQLite schema (`var/test.db`) by default; `composer test-pg` needs a reachable PostgreSQL and honours `LOGSWIRE_PG_DSN`
-(default `postgresql://logswire:logswire@127.0.0.1:5433/logswire`; Compose
+PHPUnit uses a file-backed SQLite schema (`var/test.db`) by default; `composer test-pg` needs a reachable PostgreSQL and honours `BUGBEAT_PG_DSN`
+(default `postgresql://bugbeat:bugbeat@127.0.0.1:5433/bugbeat`; Compose
 publishes its `postgres` service on `127.0.0.1:5433`). It creates and drops its
-own `logswire_upsert_test` schema, so it never touches your data.
+own `bugbeat_upsert_test` schema, so it never touches your data.
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `composer audit`,
 PHPStan and PHPUnit on PHP 8.5 for every push and pull request, plus
@@ -67,7 +67,7 @@ No `Domain/` / `Application/` layers — keep it readable for any Symfony contri
 
 ### Retention vocabulary
 
-- **Retention** — how long we keep data (`LOGSWIRE_RETENTION_DAYS`, uptime hour/day windows).
+- **Retention** — how long we keep data (`BUGBEAT_RETENTION_DAYS`, uptime hour/day windows).
 - **Prune** — scheduled `DELETE` of rows past that window (errors: `RetentionService` via worker; uptime: `UptimeRetentionPruner`).
 - **`app:retention:cleanup`** — manual error prune (same deletes as the worker, not throttled). CLI name stays *cleanup* for familiarity.
 

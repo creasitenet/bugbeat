@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# demo-traffic.sh — push realistic, grouped Sentry events into a Logswire project.
+# demo-traffic.sh — push realistic, grouped Sentry events into a Bugbeat project.
 #
 # Useful to exercise the issues list, stacktraces, filters and the 24 h overview
-# before wiring a real Sentry SDK. Works against any reachable Logswire instance:
+# before wiring a real Sentry SDK. Works against any reachable Bugbeat instance:
 # the DSN is copied from Projects → "DSN", so the script speaks the same envelope
 # protocol as the SDKs.
 #
@@ -112,7 +112,7 @@ fi
 
 [[ "$EVENTS" =~ ^[0-9]+$ ]] && (( EVENTS > 0 )) || fail "--events must be a positive integer"
 [[ "$BATCH" =~ ^[0-9]+$ ]] && (( BATCH > 0 )) || fail "--batch must be a positive integer"
-(( BATCH <= 50 )) || fail "--batch max is 50 (LOGSWIRE_INGEST_MAX_ITEMS)"
+(( BATCH <= 50 )) || fail "--batch max is 50 (BUGBEAT_INGEST_MAX_ITEMS)"
 [[ "$INTERVAL" =~ ^[0-9]+$ ]] || fail "--interval must be an integer (seconds)"
 [[ "$SPREAD" =~ ^[0-9]+([.][0-9]+)?$ ]] || fail "--spread must be a number of minutes"
 [[ -z "$SEED" ]] && SEED="$RANDOM$RANDOM"
@@ -513,7 +513,7 @@ send_envelope() { # envelope_file
   local body_file="$TMP_DIR/body.json"
   local code
   code=$(curl -sS --max-time 30 -o "$body_file" -w '%{http_code}' \
-    -H "X-Sentry-Auth: Sentry sentry_version=7, sentry_key=${KEY}, sentry_client=logswire-demo/1.0" \
+    -H "X-Sentry-Auth: Sentry sentry_version=7, sentry_key=${KEY}, sentry_client=bugbeat-demo/1.0" \
     -H 'Content-Type: application/x-sentry-envelope' \
     --data-binary "@$1" \
     "$URL") || fail "curl failed for ${URL}"

@@ -26,7 +26,7 @@ final class SiteController extends AbstractController
         }
 
         return $this->render('site/home.html.twig', [
-            'title' => 'Sign in — Logswire',
+            'title' => 'Sign in — Bugbeat',
             'error' => $authUtils->getLastAuthenticationError(),
             'last_username' => $authUtils->getLastUsername(),
         ]);

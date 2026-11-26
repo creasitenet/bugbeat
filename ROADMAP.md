@@ -4,8 +4,23 @@ Planned work after the first public release (**v1.0**: errors + uptime + Telegra
 This file is the public wish list only — shipping status lives in
 [`CHANGELOG.md`](CHANGELOG.md).
 
-**Not on this roadmap:** OpenTelemetry/APM, a public JSON dashboard API, hosted
-SaaS features, or multi-language UI (English-only for now).
+**Not on this roadmap:** OpenTelemetry/APM, a public JSON dashboard API, log
+management/search, audit, multi-tenant RBAC, billing, managed hosting, or
+multi-language UI (English-only for now). This repository is a small
+self-hosted tool; it will not grow into a full observability platform.
+
+## Non-goals
+
+Bugbeat is intentionally narrow. The following are out of scope by design, not
+“not yet”:
+
+- APM, distributed tracing, span storage, service maps.
+- Log ingestion, log search, log archives, live tail.
+- Audit SEO, session replay, profiling, metrics agents.
+- Multi-tenant RBAC, teams, billing, status pages.
+- A managed/hosted offering.
+
+If you need those, use a dedicated tool (or a full observability platform).
 
 ---
 
@@ -56,5 +71,5 @@ SaaS features, or multi-language UI (English-only for now).
 
 ## Later (maybe)
 
-- [ ] **Per-project retention** override (global `LOGSWIRE_RETENTION_DAYS` stays the default).
+- [ ] **Per-project retention** override (global `BUGBEAT_RETENTION_DAYS` stays the default).
 - [ ] Evaluate **Redis** Messenger transport if queue polling ever shows up in metrics (Doctrine is the default today).

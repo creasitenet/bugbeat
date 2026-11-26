@@ -1,18 +1,36 @@
-# Logswire
+# Bugbeat
 
-![Logswire overview dashboard](docs/screenshots/overview.png)
+![Bugbeat overview dashboard](docs/screenshots/overview.png)
 
-A self-hosted, Sentry-compatible error tracker with uptime monitors. Drop-in
-replacement for the Sentry ingest endpoint, with a Twig dashboard and Telegram
-alerts for both errors and HTTP checks.
+**Lightweight, self-hosted error tracking and HTTP uptime monitoring.**
+Sentry-compatible ingest, a Twig dashboard, and Telegram alerts for errors and
+HTTP checks. One Docker Compose stack: **PostgreSQL 16** plus the app on
+FrankenPHP. No Redis, ClickHouse, Kafka, or managed dependency.
 
-Runs with **Docker Compose**: **PostgreSQL 16** plus the Logswire app on FrankenPHP. No external services, no SaaS.
+Bugbeat is built for a small, legible deployment: ~1.5 GB RAM, one host, one
+team. It is deliberately **not** an APM, a log platform, or a multi-tenant
+observability suite.
 
-**In scope:** Sentry SDK errors/events, issue grouping, Telegram on first occurrence, HTTP uptime monitors (status, latency, incidents), Twig UI.  
-**Out of scope:** OpenTelemetry, APM.  
+**In scope:** Sentry SDK errors/events, issue grouping, stacktraces, Telegram
+on first occurrence, HTTP uptime monitors (status, latency, incidents), Twig UI.
+**Out of scope by design:** OpenTelemetry, APM/traces, log management, audit,
+multi-tenancy, billing, managed hosting.
 **UI language:** English only — no translation layer.
 
+**Status:** early-stage, single-maintainer project. No hosted service. The scope
+above is the contract; issues and PRs that widen it are out of scope.
+
 Screens: [overview](docs/screenshots/overview.png) · [issues](docs/screenshots/issues.png) · [monitors](docs/screenshots/monitors.png) · [monitor detail](docs/screenshots/monitor-detail.png).
+
+## Why another error tracker?
+
+Self-hosted Sentry is powerful but heavy: 16 GB+ RAM, dozens of containers,
+Kafka, ClickHouse and a monthly upgrade path. Bugbeat makes the opposite trade:
+a small Symfony/PostgreSQL application you can read end-to-end, run on a modest
+VPS, and extend without a platform team.
+
+If you need traces, log search, audit, multi-tenant RBAC, or managed operations,
+Bugbeat is not the right tool. That narrowness is intentional.
 
 ## Requirements
 
@@ -31,7 +49,7 @@ Edit `.env`:
 
 - `APP_SECRET` — generate one with `openssl rand -hex 32`. The app refuses to
   start with `APP_ENV=prod` while the placeholder from `.env.example` is in place.
-- `APP_PUBLIC_URL` — public HTTPS URL (e.g. `https://logswire.example.com`)
+- `APP_PUBLIC_URL` — public HTTPS URL (e.g. `https://bugbeat.example.com`)
 - `POSTGRES_PASSWORD` — **required**: Compose refuses to start while it is empty.
   Generate one with `openssl rand -hex 32`.
 - `APP_HTTP_PORT` — host port published by Docker (default `8080`; change it,
@@ -46,13 +64,13 @@ curl http://localhost:8080/healthz
 ```
 
 Migrations run automatically when the app container starts. The `postgres`
-data lives in the `logswire-pgdata` named volume, so `docker compose down`
+data lives in the `bugbeat-pgdata` named volume, so `docker compose down`
 keeps it (`down -v` deletes it).
 
 Create admin (no web signup):
 
 ```bash
-docker compose exec logswire bin/console app:owner:create admin --password='choose-one' --admin
+docker compose exec bugbeat bin/console app:owner:create admin --password='choose-one' --admin
 ```
 
 Log in at `http://localhost:8080/` — you land on **Overview** (projects, monitors,
@@ -68,21 +86,21 @@ Multi-arch images (`linux/amd64`, `linux/arm64`) are published to GitHub
 Container Registry by CI on every push to `main` and every `v*` tag:
 
 ```bash
-docker pull ghcr.io/creasitenet/logswire:latest
+docker pull ghcr.io/creasitenet/bugbeat:latest
 ```
 
 With `compose.yaml` and `.env` at hand, run the published image instead of
 building locally:
 
 ```bash
-LOGSWIRE_IMAGE=ghcr.io/creasitenet/logswire:latest docker compose up -d --no-build
+BUGBEAT_IMAGE=ghcr.io/creasitenet/bugbeat:latest docker compose up -d --no-build
 ```
 
 On `main` CI publishes `latest`, `main` and `sha-<short>`. Pushing a `v*` tag
 adds the matching semver tags (`1.0.0`, `1.0`, `1`). If the GHCR package is
 still private, log in first with `docker login ghcr.io`.
 
-## Point a Sentry SDK at Logswire
+## Point a Sentry SDK at Bugbeat
 
 DSN shape:
 
@@ -106,9 +124,9 @@ grouped demo events (PHP/browser exceptions, tags, releases, `--loop` mode).
 
 ## Optional: Telegram alerts
 
-Set `LOGSWIRE_TELEGRAM_BOT_TOKEN` and `LOGSWIRE_TELEGRAM_CHAT_ID` in `.env`, restart. One message per **new** issue (not per repeat). Test from **Settings → Send test message**.
+Set `BUGBEAT_TELEGRAM_BOT_TOKEN` and `BUGBEAT_TELEGRAM_CHAT_ID` in `.env`, restart. One message per **new** issue (not per repeat). Test from **Settings → Send test message**.
 
-Resolved issues reopen automatically when a new event arrives. Set `LOGSWIRE_TELEGRAM_RENOTIFY_REOPENED=1` to also send an alert on that transition (disabled by default).
+Resolved issues reopen automatically when a new event arrives. Set `BUGBEAT_TELEGRAM_RENOTIFY_REOPENED=1` to also send an alert on that transition (disabled by default).
 
 The same credentials power uptime alerts: `[uptime] DOWN` and `[uptime] RECOVERED` are sent on status transitions only.
 
@@ -121,7 +139,7 @@ bars, a latency chart and the incident history. All charts are server-rendered
 SVG — no chart library, no extra JS.
 
 Checks are aggregated on write: **no raw check is stored.** Each probe updates
-one hourly and one daily bucket (`LOGSWIRE_UPTIME_HOUR_RETENTION_DAYS` / `LOGSWIRE_UPTIME_RETENTION_DAYS`),
+one hourly and one daily bucket (`BUGBEAT_UPTIME_HOUR_RETENTION_DAYS` / `BUGBEAT_UPTIME_RETENTION_DAYS`),
 so 60 probes at a 60 s interval become a single hourly row. Uptime is always
 `up_count / probe_count`; gaps with no probes are drawn as empty, never as 0 %.
 Day buckets are aligned on **UTC midnight** and every timestamp is displayed in
@@ -137,7 +155,7 @@ docker compose ps
 docker compose logs -f probe
 ```
 
-The probe reuses the web image (`logswire:prod`) with `LOGSWIRE_ROLE=probe`,
+The probe reuses the web image (`bugbeat:prod`) with `BUGBEAT_ROLE=probe`,
 which skips migrations and FrankenPHP, then runs `app:probe:loop`. It waits for
 the web container to be healthy, so the schema is always migrated first.
 
@@ -145,13 +163,13 @@ Tuning (`.env`, restart required):
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `LOGSWIRE_UPTIME_TICK_SECONDS` | `10` | Scheduler wake-up interval |
-| `LOGSWIRE_UPTIME_PROBE_BATCH` | `20` | Max monitors probed per tick |
-| `LOGSWIRE_UPTIME_HTTP_TIMEOUT_MS` | `5000` | Per-request timeout |
-| `LOGSWIRE_UPTIME_RETRY_COUNT` | `2` | Retries within a single cycle |
-| `LOGSWIRE_UPTIME_RETRY_DELAY_SECONDS` | `1` | Delay between retries |
-| `LOGSWIRE_UPTIME_HOUR_RETENTION_DAYS` | `10` | Hourly buckets kept |
-| `LOGSWIRE_UPTIME_RETENTION_DAYS` | `90` | Daily buckets + incidents kept |
+| `BUGBEAT_UPTIME_TICK_SECONDS` | `10` | Scheduler wake-up interval |
+| `BUGBEAT_UPTIME_PROBE_BATCH` | `20` | Max monitors probed per tick |
+| `BUGBEAT_UPTIME_HTTP_TIMEOUT_MS` | `5000` | Per-request timeout |
+| `BUGBEAT_UPTIME_RETRY_COUNT` | `2` | Retries within a single cycle |
+| `BUGBEAT_UPTIME_RETRY_DELAY_SECONDS` | `1` | Delay between retries |
+| `BUGBEAT_UPTIME_HOUR_RETENTION_DAYS` | `10` | Hourly buckets kept |
+| `BUGBEAT_UPTIME_RETENTION_DAYS` | `90` | Daily buckets + incidents kept |
 
 A monitor that goes DOWN is re-checked every `interval × 2` (minimum 120 s) to
 avoid hammering a dead host.
@@ -168,7 +186,7 @@ have a firewall rule you trust.
 published port, e.g. `127.0.0.1:${APP_HTTP_PORT}`.
 
 ```caddy
-logswire.example.com {
+bugbeat.example.com {
     reverse_proxy localhost:8080
 }
 ```
@@ -181,11 +199,11 @@ cp compose.override.yaml.example compose.override.yaml
 docker compose up -d
 ```
 
-The override attaches `logswire` to the external `proxy-tier` network. In NPM set
-Forward Hostname to `logswire`, port `8080` (not the loopback host-mapped port).
+The override attaches `bugbeat` to the external `proxy-tier` network. In NPM set
+Forward Hostname to `bugbeat`, port `8080` (not the loopback host-mapped port).
 Keep the override in place: it is gitignored, so `git pull` cannot silently drop
 the proxy wiring. The external network name (`proxy-tier`, `web`, …) is yours —
-adjust it in the override. Postgres and `probe` stay on `logswire-net` only.
+adjust it in the override. Postgres and `probe` stay on `bugbeat-net` only.
 
 Once the proxy is in front, set `TRUSTED_PROXIES` to its IP/CIDR. Without it,
 Symfony sees the proxy as the client: rate limits are shared by every visitor,
@@ -194,8 +212,8 @@ the session cookie is not marked `Secure`, and HSTS is not emitted.
 ## Backups
 
 ```bash
-docker compose exec logswire bin/console app:db:backup
-docker compose exec logswire bin/console app:db:restore /app/var/backups/logswire-YYYYmmdd-HHMMSS.sql --force
+docker compose exec bugbeat bin/console app:db:backup
+docker compose exec bugbeat bin/console app:db:restore /app/var/backups/bugbeat-YYYYmmdd-HHMMSS.sql --force
 ```
 
 `app:db:backup` runs `pg_dump` (plain SQL, `--clean --if-exists --no-owner`)
@@ -203,43 +221,43 @@ against the same connection as the app and writes to `./var/backups/` by
 default (`--output/-o` to change). The dump is created with mode `0600` because
 it contains event payloads, but it is **not encrypted**: encrypt it or store it
 on an encrypted volume before copying it off the host. Restore drops and
-recreates the schema, so stop `logswire`, `probe` and `worker` first. Copy dumps
+recreates the schema, so stop `bugbeat`, `probe` and `worker` first. Copy dumps
 off the host: the Postgres data itself lives in a Docker volume, not in
 `./var/data/`.
 
 Without the container, plain Postgres tools work too:
 
 ```bash
-pg_dump --clean --if-exists --no-owner "$DATABASE_URL" > logswire.sql
-psql "$DATABASE_URL" -f logswire.sql
+pg_dump --clean --if-exists --no-owner "$DATABASE_URL" > bugbeat.sql
+psql "$DATABASE_URL" -f bugbeat.sql
 ```
 
 ## Maintenance & database size
 
-**Retention is automatic** (default `LOGSWIRE_RETENTION_DAYS=15`): the **`worker`**
+**Retention is automatic** (default `BUGBEAT_RETENTION_DAYS=15`): the **`worker`**
 service runs Symfony Scheduler + Messenger — error retention prune once per day (throttled,
-state in `logswire-runtime` at `/data/.retention_last_run`), uptime retention prune
+state in `bugbeat-runtime` at `/data/.retention_last_run`), uptime retention prune
 hourly. Telegram alerts are queued on the same worker (not on the ingest or probe
 path). No host cron.
 
 If the **`worker` service is stopped**, automatic retention prunes and outbound alerts queue
 up (or stall) until it is back. Uptime **checks** still run when only `probe` is up;
 ingest and the UI keep working. Manual error prune:
-`docker compose exec logswire bin/console app:retention:cleanup`.
+`docker compose exec bugbeat bin/console app:retention:cleanup`.
 
 ```bash
 docker compose logs -f worker
 ```
 
-- Tune: `LOGSWIRE_RETENTION_DAYS` in `.env`, restart.
-- Force prune: `docker compose exec logswire bin/console app:retention:cleanup`
+- Tune: `BUGBEAT_RETENTION_DAYS` in `.env`, restart.
+- Force prune: `docker compose exec bugbeat bin/console app:retention:cleanup`
 - **Overview** (`/dashboard`): headline counts and recent issues (cheap queries).
 - **Settings** (admin): retention status, Telegram test, payload-based capacity projection.
 
 Steady-state sizing (typical PHP error, ~4–5 KiB per occurrence with full payload today):
 
 ```text
-rows kept    ≈  occurrences per day × LOGSWIRE_RETENTION_DAYS
+rows kept    ≈  occurrences per day × BUGBEAT_RETENTION_DAYS
 disk usage   ≈  rows × ~4–5 KiB  (plus indexes, ~×1.5)
 ```
 
@@ -284,7 +302,7 @@ When you change an entity, update the entity **and** the initial migration (or a
 Run inside the app container unless you have `DATABASE_URL` locally:
 
 ```bash
-docker compose exec logswire bin/console <command>
+docker compose exec bugbeat bin/console <command>
 ```
 
 | Command | Purpose |
@@ -294,7 +312,7 @@ docker compose exec logswire bin/console <command>
 | `app:project:create` | Create a project and print DSN parts (smoke / ops) |
 | `app:db:backup` | `pg_dump` to `./var/backups/` |
 | `app:db:restore` | Restore a dump (`--force` after stopping app, probe and worker) |
-| `app:retention:cleanup` | Delete events/issues past `LOGSWIRE_RETENTION_DAYS` |
+| `app:retention:cleanup` | Delete events/issues past `BUGBEAT_RETENTION_DAYS` |
 | `app:probe:loop` | HTTP probe scheduler (used by the `probe` Compose service, not the web container) |
 
 List everything: `bin/console list app`.
@@ -306,16 +324,7 @@ git pull
 docker compose up -d --build
 ```
 
-This rebuilds the **logswire**, **probe** and **worker** images (same Dockerfile, different `LOGSWIRE_ROLE` / command). Postgres keeps its data in the `logswire-pgdata` volume. After a UI-heavy release, refresh [`docs/screenshots/`](docs/screenshots/) if the README hero looks stale (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
-
-> **Already deployed under another project name?** `compose.yaml` sets
-> `name: logswire`, and Compose prefixes the volumes with the project name. A
-> stack created before that `name:` (or from a differently named directory) lives
-> in e.g. `logswireoss_logswire-pgdata`. Running the new compose without pinning
-> the old name would create **new, empty** volumes. Before upgrading, compare
-> `docker compose ls` with `docker volume ls` and pin the existing name in
-> `compose.override.yaml` (`name: <old-project>`) or with `COMPOSE_PROJECT_NAME`.
-> The same applies to `container_name`: keep the value your reverse proxy targets.
+This rebuilds the **bugbeat**, **probe** and **worker** images (same Dockerfile, different `BUGBEAT_ROLE` / command). Postgres keeps its data in the `bugbeat-pgdata` volume. After a UI-heavy release, refresh [`docs/screenshots/`](docs/screenshots/) if the README hero looks stale (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
 ## Roadmap
 

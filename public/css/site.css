@@ -1,4 +1,4 @@
-/* Logswire UI — custom CSS (no build step). Design tokens + app shell. */
+/* Bugbeat UI — custom CSS (no build step). Design tokens + app shell. */
 
 @font-face {
   font-family: "Plus Jakarta Sans";
@@ -1440,7 +1440,7 @@ textarea.input:focus {
   margin: 0 0 1.5rem;
 }
 
-/* Overview — linked KPI tiles (SaaS / .NET style, fewer columns). */
+/* Overview — linked KPI tiles (dense dashboard style, fewer columns). */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));

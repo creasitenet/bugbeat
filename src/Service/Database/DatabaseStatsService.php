@@ -16,7 +16,7 @@ final class DatabaseStatsService
 {
     public function __construct(
         private readonly Connection $db,
-        #[Autowire('%env(int:default:retention_default_days:LOGSWIRE_RETENTION_DAYS)%')]
+        #[Autowire('%env(int:default:retention_default_days:BUGBEAT_RETENTION_DAYS)%')]
         private readonly int $retentionDays,
     ) {
     }

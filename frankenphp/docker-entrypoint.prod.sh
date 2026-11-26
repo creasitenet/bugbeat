@@ -27,7 +27,7 @@ run_as_www() {
 
 
 # Background roles reuse this image but must not run FrankenPHP.
-if [ "${LOGSWIRE_ROLE:-web}" = "probe" ] || [ "${LOGSWIRE_ROLE}" = "worker" ]; then
+if [ "${BUGBEAT_ROLE:-web}" = "probe" ] || [ "${BUGBEAT_ROLE}" = "worker" ]; then
     prepare_writable_dirs
     run_as_www "php bin/console cache:warmup --env=prod --no-debug --no-interaction"
     if [ "$(id -u)" = 0 ]; then

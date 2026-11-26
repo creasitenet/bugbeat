@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 First public release: **errors + uptime** on PostgreSQL, with Telegram as the
 only alert channel.
 
+### Changed
+
+- **Renamed the project from Logswire to Bugbeat.** The code, schema and Sentry
+  protocol are unchanged; the brand and deployment identifiers are not.
+  `LOGSWIRE_*` environment variables are now `BUGBEAT_*`; the Docker image,
+  Compose project, containers, networks and volumes use `bugbeat`; the default
+  database and user are `bugbeat`; the session cookie is `BUGBEATSESSID`.
+  Existing deployments must update `.env` and migrate the Postgres database and
+  role (or keep the old values for the first cutover).
+
 ### Added
 
 - **Uptime monitors**: HTTP(S) checks with HEAD→GET fallback, accepted 2xx/3xx,
@@ -27,7 +37,7 @@ only alert channel.
   divergent stacktraces; the latest occurrence keeps the full payload while older
   ones are trimmed. Replay tests for `sentry.php` and `@sentry/browser` envelopes.
 - Resolved issues reopen automatically on a new event, with optional alert via
-  `LOGSWIRE_TELEGRAM_RENOTIFY_REOPENED`.
+  `BUGBEAT_TELEGRAM_RENOTIFY_REOPENED`.
 - Issue list filters on `since` / `until` (inclusive), per-row Resolve/Reopen
   actions returning to the filtered list.
 - Post-login **Overview** (`/dashboard`): counts, recent issues, monitors down; README screenshots updated.
@@ -50,11 +60,11 @@ only alert channel.
 - **PostgreSQL 16 is now the production database** (SQLite is dev/test only);
   migrations are portable and replay from an empty schema.
 - UI is **dark-only** (no theme toggle); login keeps a light card on the dark pitch.
-- Every application-specific environment variable uses the `LOGSWIRE_` prefix;
+- Every application-specific environment variable uses the `BUGBEAT_` prefix;
   `.env.example`, `README.md` and `SECURITY.md` document the same set.
 - Automatic error retention and uptime pruning run on the **worker**, not on
   `app:probe:loop` (`LOCK_DSN=flock:/data/locks` on the shared runtime volume).
-- Compose uses a **`logswire-runtime`** volume for sessions, retention state, and
+- Compose uses a **`bugbeat-runtime`** volume for sessions, retention state, and
   file locks; entrypoint prepares permissions before `www-data`.
 - Retention no longer runs on `/healthz`; `/healthz` is a cheap liveness probe.
 - Telegram alerting split into transport (`TelegramClient`), configured channel
@@ -106,7 +116,7 @@ only alert channel.
   without rebuilding the image) and answers common credential/WordPress/Adminer
   probes with a cheap 404.
 - **Ingest scrubbing**: `PayloadScrubber` redacts password/token/cookie/
-  authorization values in stored raw payloads (`LOGSWIRE_SCRUB_SENSITIVE`, default
+  authorization values in stored raw payloads (`BUGBEAT_SCRUB_SENSITIVE`, default
   on).
 - **Headers & caching**: HSTS is emitted when `APP_PUBLIC_URL` is HTTPS, authenticated
   pages are `Cache-Control: no-store`, and CSP/COOP/CORP/`object-src` were tightened.

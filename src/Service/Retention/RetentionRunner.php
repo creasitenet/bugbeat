@@ -24,7 +24,7 @@ final class RetentionRunner
         private readonly string $stateFile,
         #[Autowire('%kernel.environment%')]
         private readonly string $environment,
-        #[Autowire('%env(int:default:retention_default_days:LOGSWIRE_RETENTION_DAYS)%')]
+        #[Autowire('%env(int:default:retention_default_days:BUGBEAT_RETENTION_DAYS)%')]
         private readonly int $retentionDays,
     ) {
     }
@@ -39,7 +39,7 @@ final class RetentionRunner
             return;
         }
 
-        $lock = $this->lockFactory->createLock('logswire.retention', 300.0);
+        $lock = $this->lockFactory->createLock('bugbeat.retention', 300.0);
         if (!$lock->acquire()) {
             return;
         }

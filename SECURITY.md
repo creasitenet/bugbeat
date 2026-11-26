@@ -1,4 +1,4 @@
-# Security — Logswire OSS
+# Security — Bugbeat OSS
 
 Threat model for a **single-tenant**, self-hosted instance. Not a penetration test checklist.
 
@@ -65,8 +65,8 @@ Mitigations:
 - One project per environment; deactivate unused projects.
 - Avoid exposing the DSN in public client bundles when errors can be sent server-side only.
 - Rate limit: `api_write` sliding window (see `config/packages/rate_limiter.yaml`).
-- Payload limits: `LOGSWIRE_INGEST_*` → **413** when exceeded ([`docs/INGEST.md`](docs/INGEST.md)).
-- Payload scrubbing: `LOGSWIRE_SCRUB_SENSITIVE=1` (default) replaces
+- Payload limits: `BUGBEAT_INGEST_*` → **413** when exceeded ([`docs/INGEST.md`](docs/INGEST.md)).
+- Payload scrubbing: `BUGBEAT_SCRUB_SENSITIVE=1` (default) replaces
   password/token/cookie/authorization values with `[Filtered]` before the raw
   payload is stored. Mapped columns (message, stacktrace, URL…) are unaffected.
 
@@ -90,21 +90,21 @@ See [`README.md`](README.md) for a Caddy example.
 
 ## Local accounts (no web signup)
 
-- First admin: `docker compose exec logswire bin/console app:owner:create <user> --password='…' --admin`
+- First admin: `docker compose exec bugbeat bin/console app:owner:create <user> --password='…' --admin`
 - Password reset: CLI only (`app:user:password`). Minimum 12 characters.
 - A password reset invalidates existing sessions (the session token is
   considered stale when the stored hash changes).
 
 ## NPM Access List trap
 
-If you protect `logswire.example.com` with an Access List, you also block `https://logswire.example.com/api/.../envelope/`.
+If you protect `bugbeat.example.com` with an Access List, you also block `https://bugbeat.example.com/api/.../envelope/`.
 
 ### Advanced: two subdomains
 
 | Host | NPM | Usage |
 |------|-----|--------|
 | `ingest.example.com` | TLS only, **no** Access List | SDK DSN |
-| `logswire.example.com` | Access List | UI only |
+| `bugbeat.example.com` | Access List | UI only |
 
 Align `APP_PUBLIC_URL` / displayed DSNs with the ingest host.
 

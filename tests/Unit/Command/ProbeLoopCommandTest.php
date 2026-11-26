@@ -18,7 +18,7 @@ final class ProbeLoopCommandTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->heartbeatFile = \sys_get_temp_dir().'/logswire-probe-'.bin2hex(\random_bytes(6));
+        $this->heartbeatFile = \sys_get_temp_dir().'/bugbeat-probe-'.bin2hex(\random_bytes(6));
     }
 
     protected function tearDown(): void

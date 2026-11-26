@@ -22,7 +22,7 @@ final class TestEventService
     {
         $msg = trim((string) $message);
         if ($msg === '') {
-            $msg = 'Logswire test event — payment failed';
+            $msg = 'Bugbeat test event — payment failed';
         }
         if (mb_strlen($msg) > 500) {
             throw new BadRequestHttpException('Message too long (max 500).');
@@ -36,13 +36,13 @@ final class TestEventService
             'timestamp' => (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(\DateTimeInterface::ATOM),
             'platform' => 'php',
             'level' => 'error',
-            'logger' => 'logswire-test',
+            'logger' => 'bugbeat-test',
             'transaction' => 'CheckoutController::pay',
-            'server_name' => 'logswire-self-test',
-            'release' => 'logswire-test@1.0.0',
+            'server_name' => 'bugbeat-self-test',
+            'release' => 'bugbeat-test@1.0.0',
             'environment' => 'test',
             'message' => ['formatted' => $msg, 'message' => $msg],
-            'tags' => ['logswire.test' => '1'],
+            'tags' => ['bugbeat.test' => '1'],
             'exception' => [
                 'values' => [[
                     'type' => 'RuntimeException',
@@ -66,7 +66,7 @@ final class TestEventService
                 ]],
             ],
             'sdk' => [
-                'name' => 'logswire-test',
+                'name' => 'bugbeat-test',
                 'version' => '1.0.0',
             ],
         ];

@@ -33,7 +33,7 @@ final class ProjectController extends AbstractController
     public function list(): Response
     {
         return $this->render('projects/list.html.twig', [
-            'title' => 'Projects — Logswire',
+            'title' => 'Projects — Bugbeat',
             'projects' => $this->presenter->listRows($this->projects->list()),
         ]);
     }
@@ -49,7 +49,7 @@ final class ProjectController extends AbstractController
                 $project = $this->projects->create($name);
             } catch (BadRequestHttpException $e) {
                 return $this->render('projects/new.html.twig', [
-                    'title' => 'New project — Logswire',
+                    'title' => 'New project — Bugbeat',
                     'error' => $e->getMessage(),
                     'name' => $name,
                 ]);
@@ -61,7 +61,7 @@ final class ProjectController extends AbstractController
         }
 
         return $this->render('projects/new.html.twig', [
-            'title' => 'New project — Logswire',
+            'title' => 'New project — Bugbeat',
             'error' => null,
         ]);
     }
@@ -72,7 +72,7 @@ final class ProjectController extends AbstractController
         $project = $this->projects->get($this->uuidOr404($id));
 
         return $this->render('projects/detail.html.twig', [
-            'title' => $project->getName().' — Logswire',
+            'title' => $project->getName().' — Bugbeat',
             'project' => $this->projects->viewData($project),
         ]);
     }
@@ -91,7 +91,7 @@ final class ProjectController extends AbstractController
                 $project = $this->projects->update($project, $name, $active);
             } catch (BadRequestHttpException $e) {
                 return $this->render('projects/edit.html.twig', [
-                    'title' => 'Edit '.$project->getName().' — Logswire',
+                    'title' => 'Edit '.$project->getName().' — Bugbeat',
                     'project' => $this->projects->viewData($project),
                     'error' => $e->getMessage(),
                 ]);
@@ -103,7 +103,7 @@ final class ProjectController extends AbstractController
         }
 
         return $this->render('projects/edit.html.twig', [
-            'title' => 'Edit '.$project->getName().' — Logswire',
+            'title' => 'Edit '.$project->getName().' — Bugbeat',
             'project' => $this->projects->viewData($project),
         ]);
     }
