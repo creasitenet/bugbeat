@@ -32,6 +32,14 @@ VPS, and extend without a platform team.
 If you need traces, log search, audit, multi-tenant RBAC, or managed operations,
 Bugbeat is not the right tool. That narrowness is intentional.
 
+## Documentation
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — services, ingest/probe flows, data model, retention, failure modes.
+- [`docs/COMPARISON.md`](docs/COMPARISON.md) — Bugbeat vs Sentry self-hosted, GlitchTip, Bugsink, Uptime Kuma, Gatus.
+- [`docs/INGEST.md`](docs/INGEST.md) — Sentry envelope HTTP contract, limits, errors.
+- [`SECURITY.md`](SECURITY.md) — threat model, DSN handling, proxy/TLS, SSRF guard.
+- [`docs/DESIGN.md`](docs/DESIGN.md) — UI direction and scope.
+
 ## Requirements
 
 - Docker 24+ with Compose v2
@@ -285,6 +293,10 @@ app:probe:loop → HTTP probes → PostgreSQL (metric buckets + incidents, aggre
 
 worker: messenger:consume + Scheduler → error/uptime retention prune, Telegram send
 ```
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full service
+topology, request/probe flows, data model, retention, failure modes, and design
+decisions.
 
 Symfony layout: `Controller/`, `Service/<feature>/`, `Repository/`, `Entity/`. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
