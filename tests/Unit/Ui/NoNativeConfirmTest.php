@@ -51,7 +51,7 @@ final class NoNativeConfirmTest extends TestCase
         $monitor = (string) file_get_contents(self::ROOT.'/templates/monitors/detail.html.twig');
         $project = (string) file_get_contents(self::ROOT.'/templates/projects/detail.html.twig');
 
-        self::assertStringContainsString('data-confirm-title="Delete monitor"', $monitor);
+        self::assertStringContainsString('data-confirm-title="Delete uptime check"', $monitor);
         self::assertStringContainsString('data-confirm-title="Delete project"', $project);
         self::assertStringContainsString('data-confirm-title="Rotate DSN key"', $project);
     }
