@@ -6,6 +6,7 @@ namespace App\Service\Project;
 
 use App\Entity\Project;
 use App\Repository\ProjectRepository;
+use App\Service\Issue\IssueLevel;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -83,7 +84,7 @@ final class ProjectService
             ->setTelegramEnabled($telegramEnabled)
             ->setAlertOnNew($alertOnNew)
             ->setAlertOnRegression($alertOnRegression)
-            ->setAlertMinLevel(max(0, min(10, $alertMinLevel)))
+            ->setAlertMinLevel(max(IssueLevel::WARNING, min(IssueLevel::FATAL, $alertMinLevel)))
             ->setAlertThresholdCount($alertThresholdCount)
             ->setTelegramChatId($telegramChatId);
 

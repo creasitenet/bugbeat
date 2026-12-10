@@ -20,8 +20,8 @@
             <form method="post"
                   action="{{ path('monitors_delete', {id: monitor.id}) }}"
                   class="inline-form"
-                  data-confirm="Delete uptime check {{ monitor.name }}? Its incidents and history will be lost."
-                  data-confirm-title="Delete uptime check"
+                  data-confirm="Delete monitor {{ monitor.name }}? Its incidents and history will be lost."
+                  data-confirm-title="Delete monitor"
                   data-confirm-ok="Delete">
                 {{ csrf.input('monitor_action') }}
                 <button type="submit" class="btn btn-danger">Delete</button>

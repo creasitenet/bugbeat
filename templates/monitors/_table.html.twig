@@ -7,9 +7,9 @@
      hx-swap="outerHTML">
     {% if monitors is empty %}
         {{ empty.block(
-            'No uptime checks yet',
+            'No monitors yet',
             'Create an HTTP(S) endpoint check. Checks run on a fixed interval and aggregate uptime in the dashboard.',
-            'New uptime check',
+            'New monitor',
             path('monitors_new'),
             'default',
             false,

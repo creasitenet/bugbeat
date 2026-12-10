@@ -28,19 +28,31 @@
             <h2 class="form-section-title">Alerts</h2>
             <p class="muted small">Telegram alerts for this project. The bot token is configured globally in Settings.</p>
 
-            <label class="field-inline">
-                <input type="checkbox" name="telegram_enabled" value="1" {% if project.telegram_enabled %}checked{% endif %}>
-                <span>Enable Telegram alerts for this project</span>
+            <label class="switch">
+                <input type="checkbox" name="telegram_enabled" value="1" class="switch-input" {% if project.telegram_enabled %}checked{% endif %}>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-copy">
+                    <span class="switch-copy-title">Telegram alerts for this project</span>
+                    <span class="switch-copy-hint muted small">Uses the global bot token from Settings.</span>
+                </span>
             </label>
 
-            <label class="field-inline">
-                <input type="checkbox" name="alert_on_new" value="1" {% if project.alert_on_new %}checked{% endif %}>
-                <span>Alert on a new issue</span>
+            <label class="switch">
+                <input type="checkbox" name="alert_on_new" value="1" class="switch-input" {% if project.alert_on_new %}checked{% endif %}>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-copy">
+                    <span class="switch-copy-title">Alert on a new issue</span>
+                    <span class="switch-copy-hint muted small">First occurrence only.</span>
+                </span>
             </label>
 
-            <label class="field-inline">
-                <input type="checkbox" name="alert_on_regression" value="1" {% if project.alert_on_regression %}checked{% endif %}>
-                <span>Alert when a resolved issue comes back</span>
+            <label class="switch">
+                <input type="checkbox" name="alert_on_regression" value="1" class="switch-input" {% if project.alert_on_regression %}checked{% endif %}>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-copy">
+                    <span class="switch-copy-title">Alert when a resolved issue comes back</span>
+                    <span class="switch-copy-hint muted small">Regression / reopen.</span>
+                </span>
             </label>
 
             <label class="field">
@@ -49,9 +61,8 @@
                     <option value="10" {% if project.alert_min_level == 10 %}selected{% endif %}>Fatal</option>
                     <option value="8" {% if project.alert_min_level == 8 %}selected{% endif %}>Error</option>
                     <option value="6" {% if project.alert_min_level == 6 %}selected{% endif %}>Warning</option>
-                    <option value="4" {% if project.alert_min_level == 4 %}selected{% endif %}>Info</option>
-                    <option value="2" {% if project.alert_min_level == 2 %}selected{% endif %}>Debug</option>
                 </select>
+                <span class="field-hint">Bugbeat stores every Sentry level, but alerts start at warning. Info and debug stay visible in Issues.</span>
             </label>
 
             <label class="field">

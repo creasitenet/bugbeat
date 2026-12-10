@@ -107,14 +107,14 @@
 
         <section class="overview-panel">
             <header class="overview-panel-head">
-                <h2>Uptime checks down</h2>
-                <a class="btn btn-sm" href="{{ path('monitors_list') }}">All uptime checks</a>
+                <h2>Monitors down</h2>
+                <a class="btn btn-sm" href="{{ path('monitors_list') }}">All monitors</a>
             </header>
             {% if stats.down_monitors is empty %}
                 {{ empty.block(
-                    'All uptime checks up',
-                    stats.monitors == 0 ? 'Add an HTTP uptime check to track uptime here.' : 'No enabled monitor is reporting down.',
-                    stats.monitors == 0 ? 'New uptime check' : null,
+                    'All monitors up',
+                    stats.monitors == 0 ? 'Add an HTTP monitor to track uptime here.' : 'No enabled monitor is reporting down.',
+                    stats.monitors == 0 ? 'New monitor' : null,
                     stats.monitors == 0 ? path('monitors_new') : null,
                     'positive',
                     false,

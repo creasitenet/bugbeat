@@ -43,7 +43,7 @@
                 </a>
                 <a class="sidebar-link {{ current_route starts with 'monitors' ? 'is-active' : '' }}"
                    href="{{ path('monitors_list') }}">
-                    <span class="sidebar-link-label">Uptime</span>
+                    <span class="sidebar-link-label">Monitors</span>
                 </a>
                 {% if is_granted('ROLE_ADMIN') %}
                     <a class="sidebar-link {{ current_route starts with 'settings' ? 'is-active' : '' }}"
