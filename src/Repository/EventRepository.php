@@ -45,6 +45,17 @@ final class EventRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function findOneForIssue(Issue $issue, int $id): ?Event
+    {
+        return $this->createQueryBuilder('e')
+            ->andWhere('e.issue = :issue')
+            ->andWhere('e.id = :id')
+            ->setParameter('issue', $issue)
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     public function findFirstWithStackHash(Issue $issue): ?Event
     {
         return $this->createQueryBuilder('e')

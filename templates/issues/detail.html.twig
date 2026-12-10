@@ -34,7 +34,22 @@
 
     <div class="issue-detail-grid">
         <article class="issue-panel">
-            <h2>Stacktrace</h2>
+            <div class="issue-panel-heading">
+                <h2>Stacktrace</h2>
+                <div class="issue-panel-actions">
+                    {% if issue.stacktrace_text %}
+                        <button type="button" class="btn btn-sm"
+                                data-copy="{{ issue.stacktrace_text|e('html_attr') }}"
+                                data-copy-label="Copy stacktrace"
+                                data-copied-label="Copied">Copy stacktrace</button>
+                    {% endif %}
+                    {% if issue.latest_event_id and issue.has_payload %}
+                        <a class="btn btn-sm"
+                           href="{{ path('issues_event_json', {id: issue.id, eventId: issue.latest_event_id}) }}"
+                           target="_blank" rel="noopener">View JSON</a>
+                    {% endif %}
+                </div>
+            </div>
             {% if issue.exception_type or issue.exception_value or issue.message %}
                 <p class="issue-exception">
                     {% if issue.exception_type %}<strong>{{ issue.exception_type }}</strong>{% endif %}
@@ -110,6 +125,11 @@
                                         </span>
                                     {% endif %}
                                 </div>
+                                {% if occ.has_payload %}
+                                    <a class="occurrence-json"
+                                       href="{{ path('issues_event_json', {id: issue.id, eventId: occ.id}) }}"
+                                       target="_blank" rel="noopener">JSON</a>
+                                {% endif %}
                             </li>
                         {% endfor %}
                     </ul>

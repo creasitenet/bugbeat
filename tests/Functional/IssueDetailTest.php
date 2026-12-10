@@ -112,6 +112,17 @@ final class IssueDetailTest extends WebTestCase
         self::assertStringContainsString('192.0.2.44', $crawler->filter('.occurrence-history')->text());
         self::assertStringContainsString('IssueDetailTestBrowser', $crawler->filter('.issue-context-dl')->text());
         self::assertCount(0, $crawler->filter('.occurrence-row'));
+
+        $copy = $crawler->filter('button[data-copy-label="Copy stacktrace"]');
+        self::assertCount(1, $copy);
+        self::assertStringContainsString('src/Checkout.php:12', (string) $copy->attr('data-copy'));
+        self::assertGreaterThan(0, $crawler->filter('a[href*="/json"]')->count());
+
+        $event = $em->getRepository(\App\Entity\Event::class)->findOneBy(['issue' => $issue]);
+        self::assertNotNull($event);
+        $client->request('GET', '/issues/'.$issue->getId().'/events/'.$event->getId().'/json');
+        self::assertResponseIsSuccessful();
+        self::assertJson((string) $client->getResponse()->getContent());
     }
 
     public function testIssueDetailShowsNewestOccurrenceWhenReceivedAtTies(): void

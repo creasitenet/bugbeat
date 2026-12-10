@@ -8,6 +8,7 @@ use App\Service\Issue\IssueFilters;
 use App\Service\Issue\IssueService;
 use App\Service\Project\ProjectService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -101,6 +102,23 @@ final class IssueController extends AbstractController
             'title' => ($issue->getTitle() ?: 'Issue').' — Bugbeat',
             'issue' => $this->issues->serializeDetail($issue),
         ]);
+    }
+
+    #[Route(
+        '/{id}/events/{eventId}/json',
+        name: 'issues_event_json',
+        requirements: ['id' => '[0-9a-f\-]{36}', 'eventId' => '\d+'],
+        methods: ['GET'],
+    )]
+    public function eventJson(string $id, string $eventId): JsonResponse
+    {
+        $issue = $this->issues->get($this->uuidOr404($id));
+        $payload = $this->issues->eventPayload($issue, (int) $eventId);
+        if ($payload === null) {
+            throw $this->createNotFoundException('No stored payload for this event.');
+        }
+
+        return JsonResponse::fromJsonString($payload);
     }
 
     #[Route('/{id}/resolve', name: 'issues_resolve', methods: ['POST'])]

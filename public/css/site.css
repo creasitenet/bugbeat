@@ -924,6 +924,22 @@ textarea.input:focus {
   color: var(--muted);
   font-weight: 600;
 }
+.issue-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.issue-panel-heading h2 {
+  margin: 0;
+}
+.issue-panel-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 .issue-exception {
   margin: 0 0 0.85rem;
   padding: 0.7rem 0.8rem;
@@ -982,7 +998,7 @@ textarea.input:focus {
 }
 .occurrence-history-row {
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
   gap: 0.5rem 0.75rem;
   align-items: start;
   padding: 0.45rem 0;
@@ -1110,8 +1126,6 @@ textarea.input:focus {
   font-family: var(--font-mono);
   font-size: 0.82rem;
   line-height: 1.45;
-  max-height: min(32rem, 70vh);
-  overflow: auto;
 }
 .stacktrace li {
   padding: 0.55rem 0.65rem;
@@ -1135,6 +1149,12 @@ textarea.input:focus {
 .stack-file {
   color: var(--muted);
   font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.occurrence-json {
+  font-size: 0.75rem;
+  align-self: center;
+  white-space: nowrap;
 }
 
 .tag-list {

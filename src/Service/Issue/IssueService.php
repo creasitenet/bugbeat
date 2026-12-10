@@ -153,6 +153,7 @@ final class IssueService
         $payload = $latest?->getPayload();
         $firstHash = $this->events->findFirstWithStackHash($issue)?->getStackHash();
         $latestHash = $latest?->getStackHash();
+        $stacktrace = $this->stacktraces->frames($payload);
 
         return [
             ...$this->serializeListItem($issue),
@@ -172,9 +173,47 @@ final class IssueService
             'user_agent' => $latest?->getUserAgent(),
             'stack_hash' => $latestHash,
             'stack_diverged' => $firstHash !== null && $latestHash !== null && $firstHash !== $latestHash,
-            'stacktrace' => $this->stacktraces->frames($payload),
+            'stacktrace' => $stacktrace,
+            'stacktrace_text' => self::stacktraceText($stacktrace),
+            'latest_event_id' => $latest?->getId(),
+            'has_payload' => $payload !== null && $payload !== '',
             'occurrences' => array_map($this->serializeOccurrenceSummary(...), $events),
         ];
+    }
+
+    /**
+     * Raw Sentry event payload, scoped to its issue so an event id cannot be
+     * used to read another issue's payload.
+     */
+    public function eventPayload(Issue $issue, int $eventId): ?string
+    {
+        $event = $this->events->findOneForIssue($issue, $eventId);
+        if (!$event instanceof Event) {
+            return null;
+        }
+
+        $payload = $event->getPayload();
+
+        return $payload !== null && $payload !== '' ? $payload : null;
+    }
+
+    /** @param list<array<string, mixed>> $frames */
+    private static function stacktraceText(array $frames): string
+    {
+        $lines = [];
+        foreach ($frames as $i => $frame) {
+            $lines[] = sprintf(
+                '#%d %s %s:%s',
+                $i + 1,
+                \is_string($frame['function'] ?? null) && $frame['function'] !== '' ? $frame['function'] : '(anonymous)',
+                \is_string($frame['filename'] ?? null) && $frame['filename'] !== ''
+                    ? $frame['filename']
+                    : (\is_string($frame['abs_path'] ?? null) && $frame['abs_path'] !== '' ? $frame['abs_path'] : '<internal>'),
+                $frame['lineno'] ?? '?',
+            );
+        }
+
+        return implode("\n", $lines);
     }
 
     /** @return array<string, mixed> */
@@ -189,6 +228,7 @@ final class IssueService
             'user_agent' => $event->getUserAgent(),
             'browser_name' => $event->getBrowserName(),
             'request_url' => $event->getRequestUrl(),
+            'has_payload' => $event->getPayload() !== null && $event->getPayload() !== '',
         ];
     }
 
