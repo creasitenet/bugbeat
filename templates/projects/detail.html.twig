@@ -50,6 +50,24 @@
         </div>
         <p class="muted">Use this DSN in your Sentry-compatible SDK. Examples below.</p>
 
+        <h3>Alerts</h3>
+        {% set level_labels = {10: 'fatal', 8: 'error', 6: 'warning', 4: 'info', 2: 'debug'} %}
+        <dl class="settings-dl">
+            <dt>Telegram</dt>
+            <dd>{{ project.telegram_enabled ? 'on' : 'off' }}</dd>
+            <dt>New issue</dt>
+            <dd>{{ project.alert_on_new ? 'on' : 'off' }}</dd>
+            <dt>Regression</dt>
+            <dd>{{ project.alert_on_regression ? 'on' : 'off' }}</dd>
+            <dt>Minimum level</dt>
+            <dd><code>{{ level_labels[project.alert_min_level] ?? project.alert_min_level }}</code></dd>
+            <dt>Volume threshold</dt>
+            <dd>{% if project.alert_threshold_count %}one alert at <code>{{ project.alert_threshold_count }}</code> events{% else %}<span class="muted">—</span>{% endif %}</dd>
+            <dt>Chat override</dt>
+            <dd>{% if project.telegram_chat_id %}<code>{{ project.telegram_chat_id }}</code>{% else %}<span class="muted">global</span>{% endif %}</dd>
+        </dl>
+        <p class="muted small"><a href="{{ path('projects_edit', {id: project.id}) }}">Edit alert settings</a></p>
+
         <h3>PHP</h3>
         <pre><code>{{ project.snippet_php }}</code></pre>
 

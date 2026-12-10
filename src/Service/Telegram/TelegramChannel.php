@@ -21,10 +21,13 @@ final class TelegramChannel
      * @return array{sent: bool, detail: string} `sent` is false when Telegram
      *                                          is not configured or the send failed
      */
-    public function notify(string $text): array
+    public function notify(string $text, ?string $chatId = null): array
     {
         $token = trim($this->envBotToken);
-        $chat = trim($this->envChatId);
+        $chat = trim((string) ($chatId ?? ''));
+        if ($chat === '') {
+            $chat = trim($this->envChatId);
+        }
         if ($token === '' || $chat === '') {
             return ['sent' => false, 'detail' => 'Telegram is not configured.'];
         }

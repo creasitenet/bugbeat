@@ -15,7 +15,7 @@
     {% if series.probes == 0 %}
         {{ empty.block(
             'No checks in this range',
-            monitor.enabled ? 'The next scheduled check will appear here.' : 'Enable this monitor to resume checks.',
+            monitor.enabled ? 'The next scheduled check will appear here.' : 'Enable this uptime check to resume checks.',
             null,
             null,
             'default',

@@ -70,6 +70,28 @@ final class ProjectService
         return $project;
     }
 
+    public function updateAlertSettings(
+        Project $project,
+        bool $telegramEnabled,
+        bool $alertOnNew,
+        bool $alertOnRegression,
+        int $alertMinLevel,
+        ?int $alertThresholdCount,
+        ?string $telegramChatId,
+    ): Project {
+        $project
+            ->setTelegramEnabled($telegramEnabled)
+            ->setAlertOnNew($alertOnNew)
+            ->setAlertOnRegression($alertOnRegression)
+            ->setAlertMinLevel(max(0, min(10, $alertMinLevel)))
+            ->setAlertThresholdCount($alertThresholdCount)
+            ->setTelegramChatId($telegramChatId);
+
+        $this->em->flush();
+
+        return $project;
+    }
+
     public function delete(Project $project): void
     {
         $this->em->remove($project);
@@ -97,6 +119,12 @@ final class ProjectService
             'dsn' => $dsn,
             'active' => $project->isActive(),
             'created_at' => $project->getCreatedAt()->format(\DateTimeInterface::ATOM),
+            'telegram_enabled' => $project->isTelegramEnabled(),
+            'telegram_chat_id' => $project->getTelegramChatId(),
+            'alert_on_new' => $project->isAlertOnNew(),
+            'alert_on_regression' => $project->isAlertOnRegression(),
+            'alert_min_level' => $project->getAlertMinLevel(),
+            'alert_threshold_count' => $project->getAlertThresholdCount(),
             'snippet_php' => self::phpSnippet($dsn),
             'snippet_node' => self::nodeSnippet($dsn),
         ];

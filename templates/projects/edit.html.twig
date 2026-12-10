@@ -23,6 +23,53 @@
         <div class="field field-switch">
             {% include 'projects/_ingest_switch.html.twig' with {project: project, compact: false, embed: true} only %}
         </div>
+
+        <div class="form-section">
+            <h2 class="form-section-title">Alerts</h2>
+            <p class="muted small">Telegram alerts for this project. The bot token is configured globally in Settings.</p>
+
+            <label class="field-inline">
+                <input type="checkbox" name="telegram_enabled" value="1" {% if project.telegram_enabled %}checked{% endif %}>
+                <span>Enable Telegram alerts for this project</span>
+            </label>
+
+            <label class="field-inline">
+                <input type="checkbox" name="alert_on_new" value="1" {% if project.alert_on_new %}checked{% endif %}>
+                <span>Alert on a new issue</span>
+            </label>
+
+            <label class="field-inline">
+                <input type="checkbox" name="alert_on_regression" value="1" {% if project.alert_on_regression %}checked{% endif %}>
+                <span>Alert when a resolved issue comes back</span>
+            </label>
+
+            <label class="field">
+                <span class="field-label">Minimum level</span>
+                <select name="alert_min_level">
+                    <option value="10" {% if project.alert_min_level == 10 %}selected{% endif %}>Fatal</option>
+                    <option value="8" {% if project.alert_min_level == 8 %}selected{% endif %}>Error</option>
+                    <option value="6" {% if project.alert_min_level == 6 %}selected{% endif %}>Warning</option>
+                    <option value="4" {% if project.alert_min_level == 4 %}selected{% endif %}>Info</option>
+                    <option value="2" {% if project.alert_min_level == 2 %}selected{% endif %}>Debug</option>
+                </select>
+            </label>
+
+            <label class="field">
+                <span class="field-label">Volume threshold (optional)</span>
+                <input type="number" name="alert_threshold_count" min="1" step="1"
+                       value="{{ project.alert_threshold_count ?? '' }}"
+                       placeholder="e.g. 50">
+                <span class="field-hint">Send one extra alert when the issue reaches this number of events.</span>
+            </label>
+
+            <label class="field">
+                <span class="field-label">Telegram chat ID override (optional)</span>
+                <input type="text" name="telegram_chat_id" maxlength="64"
+                       value="{{ project.telegram_chat_id ?? '' }}"
+                       placeholder="Use the global chat ID">
+            </label>
+        </div>
+
         {{ csrf.input('project_action') }}
         <div class="form-actions">
             <a href="{{ path('projects_get', {id: project.id}) }}" class="btn">Cancel</a>

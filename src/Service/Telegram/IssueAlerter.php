@@ -11,23 +11,23 @@ use App\Service\Issue\IssueLevel;
 use Psr\Log\LoggerInterface;
 
 /**
- * Alerts on the first occurrence of a new error/fatal issue, and optionally
- * when a resolved issue reopens.
+ * Sends Telegram alerts according to the project's alert settings: new issue,
+ * regression, minimum level, optional volume threshold and chat override.
  */
 final class IssueAlerter
 {
-    private const ALERT_MIN_LEVEL = IssueLevel::ERROR;
-
     public function __construct(
         private readonly TelegramChannel $telegram,
         private readonly LoggerInterface $logger,
-        private readonly bool $renotifyReopened = false,
     ) {
     }
 
     public function onNewIssue(Project $project, Issue $issue, Event $event): void
     {
-        if ($event->getLevel() < self::ALERT_MIN_LEVEL) {
+        if (!$project->isTelegramEnabled() || !$project->isAlertOnNew()) {
+            return;
+        }
+        if ($event->getLevel() < $project->getAlertMinLevel()) {
             return;
         }
 
@@ -36,17 +36,36 @@ final class IssueAlerter
 
     public function onReopenedIssue(Project $project, Issue $issue, Event $event): void
     {
-        if (!$this->renotifyReopened || $event->getLevel() < self::ALERT_MIN_LEVEL) {
+        if (!$project->isTelegramEnabled() || !$project->isAlertOnRegression()) {
+            return;
+        }
+        if ($event->getLevel() < $project->getAlertMinLevel()) {
             return;
         }
 
         $this->send($project, $issue, $this->buildMessage($project, $issue, $event, 'reopened'));
     }
 
+    public function onThreshold(Project $project, Issue $issue, Event $event): void
+    {
+        if (!$project->isTelegramEnabled()) {
+            return;
+        }
+        $threshold = $project->getAlertThresholdCount();
+        if ($threshold === null || $issue->getCount() < $threshold) {
+            return;
+        }
+        if ($event->getLevel() < $project->getAlertMinLevel()) {
+            return;
+        }
+
+        $this->send($project, $issue, $this->buildMessage($project, $issue, $event, sprintf('%d events', $threshold)));
+    }
+
     private function send(Project $project, Issue $issue, string $text): void
     {
         try {
-            $this->telegram->notify($text);
+            $this->telegram->notify($text, $project->getTelegramChatId());
         } catch (\Throwable $e) {
             $this->logger->warning('IssueAlerter: notify failed', [
                 'project_id' => $project->getId(),

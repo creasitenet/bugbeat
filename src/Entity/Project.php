@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\ProjectRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
@@ -29,6 +30,25 @@ class Project
 
     #[ORM\Column]
     private bool $active = true;
+
+    #[ORM\Column(name: 'telegram_enabled')]
+    private bool $telegramEnabled = true;
+
+    #[ORM\Column(name: 'telegram_chat_id', length: 64, nullable: true)]
+    private ?string $telegramChatId = null;
+
+    #[ORM\Column(name: 'alert_on_new')]
+    private bool $alertOnNew = true;
+
+    #[ORM\Column(name: 'alert_on_regression')]
+    private bool $alertOnRegression = false;
+
+    /** Sentry severity threshold; 8 is ERROR. */
+    #[ORM\Column(name: 'alert_min_level', type: Types::SMALLINT)]
+    private int $alertMinLevel = 8;
+
+    #[ORM\Column(name: 'alert_threshold_count', nullable: true)]
+    private ?int $alertThresholdCount = null;
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -89,6 +109,81 @@ class Project
     public function setActive(bool $active): self
     {
         $this->active = $active;
+
+        return $this;
+    }
+
+    public function isTelegramEnabled(): bool
+    {
+        return $this->telegramEnabled;
+    }
+
+    public function setTelegramEnabled(bool $telegramEnabled): self
+    {
+        $this->telegramEnabled = $telegramEnabled;
+
+        return $this;
+    }
+
+    public function getTelegramChatId(): ?string
+    {
+        return $this->telegramChatId;
+    }
+
+    public function setTelegramChatId(?string $telegramChatId): self
+    {
+        $telegramChatId = $telegramChatId !== null ? trim($telegramChatId) : null;
+        $this->telegramChatId = $telegramChatId !== '' ? mb_substr($telegramChatId, 0, 64) : null;
+
+        return $this;
+    }
+
+    public function isAlertOnNew(): bool
+    {
+        return $this->alertOnNew;
+    }
+
+    public function setAlertOnNew(bool $alertOnNew): self
+    {
+        $this->alertOnNew = $alertOnNew;
+
+        return $this;
+    }
+
+    public function isAlertOnRegression(): bool
+    {
+        return $this->alertOnRegression;
+    }
+
+    public function setAlertOnRegression(bool $alertOnRegression): self
+    {
+        $this->alertOnRegression = $alertOnRegression;
+
+        return $this;
+    }
+
+    public function getAlertMinLevel(): int
+    {
+        return $this->alertMinLevel;
+    }
+
+    public function setAlertMinLevel(int $alertMinLevel): self
+    {
+        $this->alertMinLevel = $alertMinLevel;
+
+        return $this;
+    }
+
+    public function getAlertThresholdCount(): ?int
+    {
+        return $this->alertThresholdCount;
+    }
+
+    public function setAlertThresholdCount(?int $alertThresholdCount): self
+    {
+        $this->alertThresholdCount = $alertThresholdCount !== null && $alertThresholdCount > 0
+            ? $alertThresholdCount
+            : null;
 
         return $this;
     }

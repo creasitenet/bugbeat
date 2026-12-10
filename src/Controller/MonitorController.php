@@ -30,7 +30,7 @@ final class MonitorController extends AbstractController
     public function list(Request $request): Response
     {
         $view = [
-            'title' => 'Monitors — Bugbeat',
+            'title' => 'Uptime — Bugbeat',
             'monitors' => $this->presenter->listRows($this->monitors->list()),
         ];
 
@@ -56,19 +56,19 @@ final class MonitorController extends AbstractController
                 $monitor = $this->monitors->create($form['name'], $form['url'], $form['interval_sec']);
             } catch (BadRequestHttpException $e) {
                 return $this->render('monitors/new.html.twig', [
-                    'title' => 'New monitor — Bugbeat',
+                    'title' => 'New uptime check — Bugbeat',
                     'error' => $e->getMessage(),
                     'form' => $form,
                 ]);
             }
 
-            $this->addFlash('success', sprintf('Monitor "%s" created.', $monitor->getName()));
+            $this->addFlash('success', sprintf('Uptime check "%s" created.', $monitor->getName()));
 
             return $this->redirectToRoute('monitors_get', ['id' => $monitor->getId()]);
         }
 
         return $this->render('monitors/new.html.twig', [
-            'title' => 'New monitor — Bugbeat',
+            'title' => 'New uptime check — Bugbeat',
             'error' => null,
             'form' => $form,
         ]);
@@ -129,7 +129,7 @@ final class MonitorController extends AbstractController
                 ]);
             }
 
-            $this->addFlash('success', 'Monitor updated.');
+            $this->addFlash('success', 'Uptime check updated.');
 
             return $this->redirectToRoute('monitors_get', ['id' => $monitor->getId()]);
         }
@@ -159,8 +159,8 @@ final class MonitorController extends AbstractController
         $this->addFlash(
             'success',
             $enabled
-                ? sprintf('Monitor "%s" resumed.', $monitor->getName())
-                : sprintf('Monitor "%s" paused.', $monitor->getName()),
+                ? sprintf('Uptime check "%s" resumed.', $monitor->getName())
+                : sprintf('Uptime check "%s" paused.', $monitor->getName()),
         );
 
         $target = $request->headers->get('Referer');
@@ -179,7 +179,7 @@ final class MonitorController extends AbstractController
         $monitor = $this->monitors->get($id);
         $this->monitors->delete($monitor);
 
-        $this->addFlash('success', sprintf('Monitor "%s" deleted.', $monitor->getName()));
+        $this->addFlash('success', sprintf('Uptime check "%s" deleted.', $monitor->getName()));
 
         return $this->redirectToRoute('monitors_list');
     }

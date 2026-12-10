@@ -1222,6 +1222,24 @@ textarea.input:focus {
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-subtle);
+}
+.form-section-title {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.field-inline input[type="checkbox"] {
+  width: auto;
+}
 .field-inline {
   display: flex;
   align-items: center;

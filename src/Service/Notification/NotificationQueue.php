@@ -10,6 +10,7 @@ use App\Entity\Monitor;
 use App\Entity\Project;
 use App\Message\Notification\NotifyMonitorDownMessage;
 use App\Message\Notification\NotifyMonitorRecoveredMessage;
+use App\Message\Notification\NotifyIssueThresholdMessage;
 use App\Message\Notification\NotifyNewIssueMessage;
 use App\Message\Notification\NotifyReopenedIssueMessage;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -35,6 +36,15 @@ final class NotificationQueue
     public function queueReopenedIssue(Project $project, Issue $issue, Event $event): void
     {
         $this->bus->dispatch(new NotifyReopenedIssueMessage(
+            $project->getId(),
+            $issue->getId(),
+            $event->getId(),
+        ));
+    }
+
+    public function queueIssueThreshold(Project $project, Issue $issue, Event $event): void
+    {
+        $this->bus->dispatch(new NotifyIssueThresholdMessage(
             $project->getId(),
             $issue->getId(),
             $event->getId(),

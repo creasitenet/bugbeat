@@ -20,10 +20,13 @@ final class IssueAlerterTest extends TestCase
         $telegram = $this->createMock(TelegramChannel::class);
         $telegram->expects(self::once())
             ->method('notify')
-            ->with(self::logicalAnd(
-                self::stringContains('[errors] error in My Project'),
-                self::stringContains('RuntimeException: boom'),
-            ))
+            ->with(
+                self::logicalAnd(
+                    self::stringContains('[errors] error in My Project'),
+                    self::stringContains('RuntimeException: boom'),
+                ),
+                null,
+            )
             ->willReturn(['ok' => true, 'sent' => true, 'detail' => 'ok']);
 
         $alerter = new IssueAlerter($telegram, new NullLogger());
@@ -35,7 +38,7 @@ final class IssueAlerterTest extends TestCase
         $telegram = $this->createMock(TelegramChannel::class);
         $telegram->expects(self::once())
             ->method('notify')
-            ->with(self::stringContains('*what\_now\**'))
+            ->with(self::stringContains('*what\_now\**'), null)
             ->willReturn(['ok' => true, 'sent' => true, 'detail' => 'ok']);
 
         $issue = (new Issue())
@@ -47,13 +50,33 @@ final class IssueAlerterTest extends TestCase
         $alerter->onNewIssue($this->project(), $issue, $this->event(8));
     }
 
-    public function testSkipsIssuesBelowErrorLevel(): void
+    public function testSkipsIssuesBelowProjectMinimumLevel(): void
     {
         $telegram = $this->createMock(TelegramChannel::class);
         $telegram->expects(self::never())->method('notify');
 
         $alerter = new IssueAlerter($telegram, new NullLogger());
         $alerter->onNewIssue($this->project(), $this->issue(), $this->event(6));
+    }
+
+    public function testSkipsWhenTelegramIsDisabledForProject(): void
+    {
+        $telegram = $this->createMock(TelegramChannel::class);
+        $telegram->expects(self::never())->method('notify');
+
+        $project = $this->project()->setTelegramEnabled(false);
+        $alerter = new IssueAlerter($telegram, new NullLogger());
+        $alerter->onNewIssue($project, $this->issue(), $this->event(8));
+    }
+
+    public function testSkipsNewIssueWhenDisabled(): void
+    {
+        $telegram = $this->createMock(TelegramChannel::class);
+        $telegram->expects(self::never())->method('notify');
+
+        $project = $this->project()->setAlertOnNew(false);
+        $alerter = new IssueAlerter($telegram, new NullLogger());
+        $alerter->onNewIssue($project, $this->issue(), $this->event(8));
     }
 
     public function testSwallowsNotifyFailuresAndLogsWarning(): void
@@ -86,14 +109,56 @@ final class IssueAlerterTest extends TestCase
         $telegram = $this->createMock(TelegramChannel::class);
         $telegram->expects(self::once())
             ->method('notify')
-            ->with(self::logicalAnd(
-                self::stringContains('[errors] error in My Project'),
-                self::stringContains('reopened'),
-            ))
+            ->with(
+                self::logicalAnd(
+                    self::stringContains('[errors] error in My Project'),
+                    self::stringContains('reopened'),
+                ),
+                null,
+            )
             ->willReturn(['ok' => true, 'sent' => true, 'detail' => 'ok']);
 
-        $alerter = new IssueAlerter($telegram, new NullLogger(), true);
-        $alerter->onReopenedIssue($this->project(), $this->issue(), $this->event(8));
+        $project = $this->project()->setAlertOnRegression(true);
+        $alerter = new IssueAlerter($telegram, new NullLogger());
+        $alerter->onReopenedIssue($project, $this->issue(), $this->event(8));
+    }
+
+    public function testThresholdAlertsAtConfiguredCount(): void
+    {
+        $telegram = $this->createMock(TelegramChannel::class);
+        $telegram->expects(self::once())
+            ->method('notify')
+            ->with(self::stringContains('5 events'), null)
+            ->willReturn(['ok' => true, 'sent' => true, 'detail' => 'ok']);
+
+        $project = $this->project()->setAlertThresholdCount(5);
+        $issue = $this->issue()->setCount(5);
+        $alerter = new IssueAlerter($telegram, new NullLogger());
+        $alerter->onThreshold($project, $issue, $this->event(8));
+    }
+
+    public function testThresholdSkipsBelowCount(): void
+    {
+        $telegram = $this->createMock(TelegramChannel::class);
+        $telegram->expects(self::never())->method('notify');
+
+        $project = $this->project()->setAlertThresholdCount(5);
+        $issue = $this->issue()->setCount(4);
+        $alerter = new IssueAlerter($telegram, new NullLogger());
+        $alerter->onThreshold($project, $issue, $this->event(8));
+    }
+
+    public function testUsesProjectChatOverride(): void
+    {
+        $telegram = $this->createMock(TelegramChannel::class);
+        $telegram->expects(self::once())
+            ->method('notify')
+            ->with(self::anything(), '12345')
+            ->willReturn(['ok' => true, 'sent' => true, 'detail' => 'ok']);
+
+        $project = $this->project()->setTelegramChatId('12345');
+        $alerter = new IssueAlerter($telegram, new NullLogger());
+        $alerter->onNewIssue($project, $this->issue(), $this->event(8));
     }
 
     private function project(): Project

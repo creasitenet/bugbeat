@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Service\Ingest\TestEventService;
+use App\Service\Issue\IssueLevel;
 use App\Service\Project\ProjectPresenter;
 use App\Service\Project\ProjectService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -87,8 +88,21 @@ final class ProjectController extends AbstractController
 
             $name = trim((string) $request->request->get('name', ''));
             $active = $request->request->has('active');
+            $alertMinLevel = IssueLevel::fromFilter($request->request->getString('alert_min_level')) ?? IssueLevel::ERROR;
+            $thresholdRaw = trim((string) $request->request->get('alert_threshold_count', ''));
+            $threshold = $thresholdRaw === '' ? null : max(1, (int) $thresholdRaw);
+            $chatId = trim((string) $request->request->get('telegram_chat_id', '')) ?: null;
             try {
                 $project = $this->projects->update($project, $name, $active);
+                $this->projects->updateAlertSettings(
+                    $project,
+                    $request->request->getBoolean('telegram_enabled'),
+                    $request->request->getBoolean('alert_on_new'),
+                    $request->request->getBoolean('alert_on_regression'),
+                    $alertMinLevel,
+                    $threshold,
+                    $chatId,
+                );
             } catch (BadRequestHttpException $e) {
                 return $this->render('projects/edit.html.twig', [
                     'title' => 'Edit '.$project->getName().' — Bugbeat',

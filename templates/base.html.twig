@@ -33,17 +33,17 @@
                    href="{{ path('dashboard') }}">
                     <span class="sidebar-link-label">Overview</span>
                 </a>
+                <a class="sidebar-link {{ current_route starts with 'projects' ? 'is-active' : '' }}"
+                   href="{{ path('projects_list') }}">
+                    <span class="sidebar-link-label">Projects</span>
+                </a>
                 <a class="sidebar-link {{ current_route in ['issues_list', 'issues_get'] ? 'is-active' : '' }}"
                    href="{{ path('issues_list') }}">
                     <span class="sidebar-link-label">Issues</span>
                 </a>
                 <a class="sidebar-link {{ current_route starts with 'monitors' ? 'is-active' : '' }}"
                    href="{{ path('monitors_list') }}">
-                    <span class="sidebar-link-label">Monitors</span>
-                </a>
-                <a class="sidebar-link {{ current_route starts with 'projects' ? 'is-active' : '' }}"
-                   href="{{ path('projects_list') }}">
-                    <span class="sidebar-link-label">Projects</span>
+                    <span class="sidebar-link-label">Uptime</span>
                 </a>
                 {% if is_granted('ROLE_ADMIN') %}
                     <a class="sidebar-link {{ current_route starts with 'settings' ? 'is-active' : '' }}"

@@ -201,10 +201,9 @@ final class IssueService
     private static function stacktraceText(array $frames): string
     {
         $lines = [];
-        foreach ($frames as $i => $frame) {
+        foreach ($frames as $frame) {
             $lines[] = sprintf(
-                '#%d %s %s:%s',
-                $i + 1,
+                '%s %s:%s',
                 \is_string($frame['function'] ?? null) && $frame['function'] !== '' ? $frame['function'] : '(anonymous)',
                 \is_string($frame['filename'] ?? null) && $frame['filename'] !== ''
                     ? $frame['filename']

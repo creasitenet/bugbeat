@@ -7,6 +7,7 @@ namespace App\MessageHandler\Notification;
 use App\Entity\Event;
 use App\Entity\Issue;
 use App\Entity\Project;
+use App\Message\Notification\NotifyIssueThresholdMessage;
 use App\Message\Notification\NotifyNewIssueMessage;
 use App\Message\Notification\NotifyReopenedIssueMessage;
 use App\Repository\EventRepository;
@@ -17,6 +18,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler(handles: NotifyNewIssueMessage::class)]
 #[AsMessageHandler(handles: NotifyReopenedIssueMessage::class)]
+#[AsMessageHandler(handles: NotifyIssueThresholdMessage::class)]
 final class IssueNotificationHandler
 {
     public function __construct(
@@ -27,8 +29,9 @@ final class IssueNotificationHandler
     ) {
     }
 
-    public function __invoke(NotifyNewIssueMessage|NotifyReopenedIssueMessage $message): void
-    {
+    public function __invoke(
+        NotifyNewIssueMessage|NotifyReopenedIssueMessage|NotifyIssueThresholdMessage $message,
+    ): void {
         $context = $this->load($message->projectId, $message->issueId, $message->eventId);
         if ($context === null) {
             return;
@@ -42,7 +45,13 @@ final class IssueNotificationHandler
             return;
         }
 
-        $this->alerter->onReopenedIssue($project, $issue, $event);
+        if ($message instanceof NotifyReopenedIssueMessage) {
+            $this->alerter->onReopenedIssue($project, $issue, $event);
+
+            return;
+        }
+
+        $this->alerter->onThreshold($project, $issue, $event);
     }
 
     /**

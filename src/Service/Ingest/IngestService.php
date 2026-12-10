@@ -66,7 +66,7 @@ final class IngestService
         int $dropped,
         ?string $fingerprintOverride,
     ): IngestResult {
-        /** @var list<array{event: Event, issue: Issue, isNewIssue: bool, reopened: bool}> $stored */
+        /** @var list<array{event: Event, issue: Issue, isNewIssue: bool, reopened: bool, previousCount: int}> $stored */
         $stored = [];
 
         $this->em->wrapInTransaction(function () use ($project, $payloads, $fingerprintOverride, &$stored): void {
@@ -84,11 +84,21 @@ final class IngestService
             }
         });
 
+        $threshold = $project->getAlertThresholdCount();
         foreach ($stored as $row) {
             if ($row['isNewIssue']) {
                 $this->notifications->queueNewIssue($project, $row['issue'], $row['event']);
             } elseif ($row['reopened']) {
                 $this->notifications->queueReopenedIssue($project, $row['issue'], $row['event']);
+            }
+
+            if (
+                $threshold !== null
+                && !$row['isNewIssue']
+                && $row['previousCount'] < $threshold
+                && $row['issue']->getCount() >= $threshold
+            ) {
+                $this->notifications->queueIssueThreshold($project, $row['issue'], $row['event']);
             }
         }
 
@@ -119,7 +129,7 @@ final class IngestService
      * @param array<string, mixed> $payload
      * @param array<string, Issue> $issuesByFingerprint issues inserted earlier in the same batch
      *
-     * @return array{event: Event, issue: Issue, isNewIssue: bool, reopened: bool}
+     * @return array{event: Event, issue: Issue, isNewIssue: bool, reopened: bool, previousCount: int}
      */
     private function persistOne(
         Project $project,
@@ -180,11 +190,18 @@ final class IngestService
         if ($mapped['level'] > $issue->getLevel()) {
             $issue->setLevel($mapped['level']);
         }
+        $previousCount = $issue->getCount();
         if (!$isNew) {
-            $issue->setCount($issue->getCount() + 1);
+            $issue->setCount($previousCount + 1);
         }
 
-        return ['event' => $event, 'issue' => $issue, 'isNewIssue' => $isNew, 'reopened' => $reopened];
+        return [
+            'event' => $event,
+            'issue' => $issue,
+            'isNewIssue' => $isNew,
+            'reopened' => $reopened,
+            'previousCount' => $isNew ? 0 : $previousCount,
+        ];
     }
 
     /**
