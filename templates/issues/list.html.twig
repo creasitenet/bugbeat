@@ -12,6 +12,13 @@
 {% endset %}
 
 {% block body %}
+{% set advanced_count = 0 %}
+{% if filters.severity|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
+{% if filters.environment|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
+{% if filters.release|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
+{% if filters.since|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
+{% if filters.until|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
+
 <section class="page">
     <header class="page-header">
         <h1>Issues</h1>
@@ -39,30 +46,37 @@
             <option value="unresolved" {% if filters.status == 'unresolved' %}selected{% endif %}>Unresolved</option>
             <option value="resolved"   {% if filters.status == 'resolved' %}selected{% endif %}>Resolved</option>
         </select>
-        <select name="severity" class="filter-select" aria-label="Level"
-                {{ issues_hx_attrs|raw }}
-                hx-trigger="change">
-            <option value=""      {% if not (filters.severity|default('')) %}selected{% endif %}>Any level</option>
-            <option value="fatal" {% if filters.severity|default('') == 'fatal' %}selected{% endif %}>Fatal</option>
-            <option value="error" {% if filters.severity|default('') == 'error' %}selected{% endif %}>Error</option>
-            <option value="warn"  {% if filters.severity|default('') == 'warn' %}selected{% endif %}>Warning</option>
-            <option value="info"  {% if filters.severity|default('') == 'info' %}selected{% endif %}>Info</option>
-            <option value="debug" {% if filters.severity|default('') == 'debug' %}selected{% endif %}>Debug</option>
-        </select>
-        <input type="text" name="environment" value="{{ filters.environment ?? '' }}" placeholder="Environment" class="filter-input" autocomplete="off" aria-label="Environment"
-               {{ issues_hx_attrs|raw }}
-               hx-trigger="input changed delay:500ms">
-        <input type="text" name="release" value="{{ filters.release ?? '' }}" placeholder="Release" class="filter-input" autocomplete="off" aria-label="Release"
-               {{ issues_hx_attrs|raw }}
-               hx-trigger="input changed delay:500ms">
-        <input type="date" name="since" value="{{ filters.since is defined and filters.since ? filters.since|slice(0, 10) : '' }}"
-               class="filter-input" aria-label="Last seen since (UTC)"
-               {{ issues_hx_attrs|raw }}
-               hx-trigger="change">
-        <input type="date" name="until" value="{{ filters.until is defined and filters.until ? filters.until|slice(0, 10) : '' }}"
-               class="filter-input" aria-label="Last seen until (UTC)"
-               {{ issues_hx_attrs|raw }}
-               hx-trigger="change">
+        <details class="filters-more" {% if advanced_count > 0 %}open{% endif %}>
+            <summary class="btn filters-toggle">
+                Filters{% if advanced_count > 0 %} <span class="badge">{{ advanced_count }}</span>{% endif %}
+            </summary>
+            <div class="filters-advanced">
+                <select name="severity" class="filter-select" aria-label="Level"
+                        {{ issues_hx_attrs|raw }}
+                        hx-trigger="change">
+                    <option value=""      {% if not (filters.severity|default('')) %}selected{% endif %}>Any level</option>
+                    <option value="fatal" {% if filters.severity|default('') == 'fatal' %}selected{% endif %}>Fatal</option>
+                    <option value="error" {% if filters.severity|default('') == 'error' %}selected{% endif %}>Error</option>
+                    <option value="warn"  {% if filters.severity|default('') == 'warn' %}selected{% endif %}>Warning</option>
+                    <option value="info"  {% if filters.severity|default('') == 'info' %}selected{% endif %}>Info</option>
+                    <option value="debug" {% if filters.severity|default('') == 'debug' %}selected{% endif %}>Debug</option>
+                </select>
+                <input type="text" name="environment" value="{{ filters.environment ?? '' }}" placeholder="Environment" class="filter-input" autocomplete="off" aria-label="Environment"
+                       {{ issues_hx_attrs|raw }}
+                       hx-trigger="input changed delay:500ms">
+                <input type="text" name="release" value="{{ filters.release ?? '' }}" placeholder="Release" class="filter-input" autocomplete="off" aria-label="Release"
+                       {{ issues_hx_attrs|raw }}
+                       hx-trigger="input changed delay:500ms">
+                <input type="date" name="since" value="{{ filters.since is defined and filters.since ? filters.since|slice(0, 10) : '' }}"
+                       class="filter-input" aria-label="Last seen since (UTC)"
+                       {{ issues_hx_attrs|raw }}
+                       hx-trigger="change">
+                <input type="date" name="until" value="{{ filters.until is defined and filters.until ? filters.until|slice(0, 10) : '' }}"
+                       class="filter-input" aria-label="Last seen until (UTC)"
+                       {{ issues_hx_attrs|raw }}
+                       hx-trigger="change">
+            </div>
+        </details>
         <input type="hidden" name="sort" value="{{ filters.sort|default('') }}">
         <input type="hidden" name="sort_dir" value="{{ filters.sort_dir|default('desc') }}">
         <input type="hidden" name="page" value="1">
