@@ -60,7 +60,19 @@ final class MonitorAlerter
     ): void {
         if ($monitor->isTelegramEnabled()) {
             try {
-                $this->telegram->notify($text, $monitor->getTelegramChatId());
+                $result = $this->telegram->notify($text, $monitor->getTelegramChatId());
+                if ($result['sent']) {
+                    $this->logger->info('MonitorAlerter: Telegram sent', [
+                        'event' => $eventName,
+                        'monitor_id' => $monitor->getId(),
+                    ]);
+                } else {
+                    $this->logger->warning('MonitorAlerter: Telegram not sent', [
+                        'event' => $eventName,
+                        'detail' => $result['detail'],
+                        'monitor_id' => $monitor->getId(),
+                    ]);
+                }
             } catch (\Throwable $e) {
                 $this->logger->warning('MonitorAlerter: notify failed', [
                     'monitor_id' => $monitor->getId(),

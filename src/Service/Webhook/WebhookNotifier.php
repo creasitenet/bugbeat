@@ -120,6 +120,11 @@ final class WebhookNotifier
                     'status' => $status,
                     'event' => $payload['event'] ?? null,
                 ]);
+            } else {
+                $this->logger->info('Webhook sent', [
+                    'status' => $status,
+                    'event' => $payload['event'] ?? null,
+                ]);
             }
         } catch (\Throwable $e) {
             $this->logger->warning('Webhook delivery failed', [

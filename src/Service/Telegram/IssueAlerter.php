@@ -75,7 +75,21 @@ final class IssueAlerter
     {
         if ($project->isTelegramEnabled()) {
             try {
-                $this->telegram->notify($text, $project->getTelegramChatId());
+                $result = $this->telegram->notify($text, $project->getTelegramChatId());
+                if ($result['sent']) {
+                    $this->logger->info('IssueAlerter: Telegram sent', [
+                        'event' => $eventName,
+                        'project_id' => $project->getId(),
+                        'issue_id' => $issue->getId(),
+                    ]);
+                } else {
+                    $this->logger->warning('IssueAlerter: Telegram not sent', [
+                        'event' => $eventName,
+                        'detail' => $result['detail'],
+                        'project_id' => $project->getId(),
+                        'issue_id' => $issue->getId(),
+                    ]);
+                }
             } catch (\Throwable $e) {
                 $this->logger->warning('IssueAlerter: notify failed', [
                     'project_id' => $project->getId(),
