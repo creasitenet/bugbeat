@@ -36,8 +36,10 @@ only alert channel.
   `error`; numeric `timestamp` values accepted. `events.stack_hash` detects
   divergent stacktraces; the latest occurrence keeps the full payload while older
   ones are trimmed. Replay tests for `sentry.php` and `@sentry/browser` envelopes.
-- Resolved issues reopen automatically on a new event, with optional alert via
-  `BUGBEAT_TELEGRAM_RENOTIFY_REOPENED`.
+- Resolved issues reopen automatically on a new event, with an optional alert in
+  the project's Telegram alert settings.
+- Per-project and per-monitor Telegram alert settings, including chat ID
+  overrides that reuse the global bot token.
 - Issue list filters on `since` / `until` (inclusive), per-row Resolve/Reopen
   actions returning to the filtered list.
 - Post-login **Overview** (`/dashboard`): counts, recent issues, monitors down; README screenshots updated.

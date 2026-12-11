@@ -271,6 +271,14 @@ kbd {
   letter-spacing: -0.03em;
   line-height: 1.2;
 }
+.page-title-count {
+  margin-left: 0.1em;
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+  vertical-align: 0.12em;
+}
 .page-header-body {
   flex: 1 1 16rem;
   min-width: 0;
@@ -290,19 +298,6 @@ kbd {
   font-size: 0.9rem;
   color: var(--muted);
   width: 100%;
-}
-/* Project navigation, kept out of the Edit/Delete action group. */
-.project-issues-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--accent-bright);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.project-issues-link:hover {
-  color: var(--ink);
 }
 .page-header-actions {
   display: flex;
@@ -1305,6 +1300,43 @@ textarea.input:focus {
   margin-top: 0;
 }
 
+.project-layout {
+  display: grid;
+  gap: 1rem;
+}
+.project-main,
+.project-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+@media (min-width: 60rem) {
+  .project-layout {
+    grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr);
+    align-items: start;
+  }
+}
+.snippet-grid {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 48rem) {
+  .snippet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.snippet-block {
+  min-width: 0;
+}
+.snippet-block h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+.snippet-block pre {
+  margin: 0;
+}
+
 .form-panel {
   max-width: 32rem;
   margin-top: 1rem;
@@ -1339,15 +1371,6 @@ textarea.input:focus {
   letter-spacing: 0.06em;
   color: var(--muted);
   font-weight: 600;
-}
-.field-inline input[type="checkbox"] {
-  width: auto;
-}
-.field-inline {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
 }
 .field-switch {
   margin: 0.25rem 0;
@@ -1858,6 +1881,12 @@ textarea.input:focus {
   margin-bottom: 0;
 }
 .monitor-layout__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin-bottom: 0;
+}
+.monitor-layout__aside > .monitor-section {
   margin-bottom: 0;
 }
 @media (min-width: 68rem) {

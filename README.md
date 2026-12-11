@@ -134,9 +134,11 @@ grouped demo events (PHP/browser exceptions, tags, releases, `--loop` mode).
 
 Set `BUGBEAT_TELEGRAM_BOT_TOKEN` and `BUGBEAT_TELEGRAM_CHAT_ID` in `.env`, restart. One message per **new** issue (not per repeat). Test from **Settings → Send test message**.
 
-Resolved issues reopen automatically when a new event arrives. Set `BUGBEAT_TELEGRAM_RENOTIFY_REOPENED=1` to also send an alert on that transition (disabled by default).
+Each project and each monitor can override the destination chat ID while reusing the same bot token. Add the bot to the target group/channel first; a single bot can message several chats, but Bugbeat sends each alert to exactly one destination (override or global fallback).
 
-The same credentials power uptime alerts: `[uptime] DOWN` and `[uptime] RECOVERED` are sent on status transitions only.
+Resolved issues reopen automatically when a new event arrives. Enable **Alert when a resolved issue comes back** in the project's alert settings to also send an alert on that transition (disabled by default).
+
+The same credentials power uptime alerts: `[uptime] DOWN` and `[uptime] RECOVERED` are sent on status transitions only. Per-monitor alert toggles and chat ID overrides live in **Edit monitor → Alerts**.
 
 ## Uptime monitors
 

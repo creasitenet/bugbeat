@@ -1,5 +1,6 @@
 {% if hx_oob|default(false) %}
     {% include 'issues/_clear_filters_slot.html.twig' with {oob: true} %}
+    {% include 'issues/_count.html.twig' with {pagination: pagination, oob: true} only %}
 {% endif %}
 <div id="issues-results" class="issues-results">
     {% include 'issues/_table.html.twig' %}

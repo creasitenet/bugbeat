@@ -195,6 +195,46 @@ final class MonitorUiTest extends WebTestCase
         self::assertFalse($reloaded->isEnabled());
     }
 
+    public function testEditPersistsAlertSettingsAndShowsSummary(): void
+    {
+        $client = static::createClient();
+        $this->login($client);
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $monitor = Monitor::create(Uuid::v4()->toRfc4122(), 'https://example.org/alerted', 'alert-monitor');
+        $em->persist($monitor);
+        $em->flush();
+
+        $crawler = $client->request('GET', '/dashboard/monitors/'.$monitor->getId().'/edit');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('Alert when the monitor goes DOWN', (string) $client->getResponse()->getContent());
+
+        $form = $crawler->selectButton('Save')->form([
+            'name' => 'alert-monitor',
+            'url' => 'https://example.org/alerted',
+            'interval_sec' => '120',
+            'telegram_chat_id' => '-1001234567890',
+        ]);
+        $form['telegram_enabled']->untick();
+        $form['alert_on_down']->untick();
+        $form['alert_on_recovered']->untick();
+        $client->submit($form);
+        self::assertResponseRedirects();
+
+        $em->clear();
+        $reloaded = $em->getRepository(Monitor::class)->find($monitor->getId());
+        \assert($reloaded instanceof Monitor);
+        self::assertFalse($reloaded->isTelegramEnabled());
+        self::assertFalse($reloaded->isAlertOnDown());
+        self::assertFalse($reloaded->isAlertOnRecovered());
+        self::assertSame('-1001234567890', $reloaded->getTelegramChatId());
+
+        $client->followRedirect();
+        $body = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('Chat override', $body);
+        self::assertStringContainsString('-1001234567890', $body);
+    }
+
     private function csrfToken(KernelBrowser $client, string $monitorId): string
     {
         $crawler = $client->request('GET', '/dashboard/monitors/'.$monitorId);

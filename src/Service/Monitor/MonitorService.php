@@ -76,6 +76,24 @@ final class MonitorService
         return $monitor;
     }
 
+    public function updateAlertSettings(
+        Monitor $monitor,
+        bool $telegramEnabled,
+        bool $alertOnDown,
+        bool $alertOnRecovered,
+        ?string $telegramChatId,
+    ): Monitor {
+        $monitor
+            ->setTelegramEnabled($telegramEnabled)
+            ->setAlertOnDown($alertOnDown)
+            ->setAlertOnRecovered($alertOnRecovered)
+            ->setTelegramChatId($telegramChatId);
+
+        $this->em->flush();
+
+        return $monitor;
+    }
+
     /**
      * Pausing a monitor ends its outage: the open incident is closed and the
      * probe state is forgotten so a resumed monitor starts from scratch. A
@@ -129,6 +147,10 @@ final class MonitorService
             'url' => $monitor->getUrl(),
             'interval_sec' => $monitor->getIntervalSec(),
             'enabled' => $monitor->isEnabled(),
+            'telegram_enabled' => $monitor->isTelegramEnabled(),
+            'telegram_chat_id' => $monitor->getTelegramChatId(),
+            'alert_on_down' => $monitor->isAlertOnDown(),
+            'alert_on_recovered' => $monitor->isAlertOnRecovered(),
             'status' => $monitor->getStatus(),
             'status_since' => $monitor->getStatusSince(),
             'last_checked_at' => $monitor->getLastCheckedAt(),

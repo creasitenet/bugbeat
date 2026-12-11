@@ -17,12 +17,10 @@
                     <span class="badge down" title="New events are rejected until you re-enable the project">Ingest off</span>
                 {% endif %}
                 <span class="muted">Created {% include '_time_utc.html.twig' with {at: project.created_at} only %}</span>
-                <a class="project-issues-link" href="{{ path('issues_list', {project_id: project.id}) }}">
-                    See issues <span aria-hidden="true">→</span>
-                </a>
             </div>
         </div>
         <div class="page-header-actions">
+            <a class="btn btn-primary" href="{{ path('issues_list', {project_id: project.id}) }}">See issues</a>
             <a class="btn" href="{{ path('projects_edit', {id: project.id}) }}">Edit</a>
             <form method="post"
                   action="{{ path('projects_delete', {id: project.id}) }}"
@@ -42,59 +40,83 @@
         {% endfor %}
     {% endfor %}
 
-    <article class="project-detail">
-        <h2>DSN</h2>
-        <div class="copy-row">
-            <pre><code id="project-dsn">{{ project.dsn }}</code></pre>
-            <button type="button" class="btn" data-copy="{{ project.dsn }}" data-copy-label="Copy DSN" data-copied-label="Copied">Copy DSN</button>
+    <div class="project-layout">
+        <div class="project-main">
+            <article class="project-detail">
+                <h2>DSN</h2>
+                <div class="copy-row">
+                    <pre><code id="project-dsn">{{ project.dsn }}</code></pre>
+                    <button type="button" class="btn" data-copy="{{ project.dsn }}" data-copy-label="Copy DSN" data-copied-label="Copied">Copy DSN</button>
+                </div>
+                <p class="muted">Use this DSN in your Sentry-compatible SDK. Pick the snippet that matches your stack.</p>
+            </article>
+
+            <article class="project-detail">
+                <h2>SDK setup</h2>
+                <p class="muted">Install the Sentry SDK, then initialize it as early as possible in your application.</p>
+                <div class="snippet-grid">
+                    <section class="snippet-block">
+                        <h3>PHP</h3>
+                        <pre><code>{{ project.snippet_php }}</code></pre>
+                    </section>
+                    <section class="snippet-block">
+                        <h3>Node.js</h3>
+                        <pre><code>{{ project.snippet_node }}</code></pre>
+                    </section>
+                </div>
+            </article>
+
+            <article class="project-detail">
+                <h2>Send a test event</h2>
+                <p class="muted">Deliver a synthetic event to check ingestion and alert delivery.</p>
+                <form method="post" action="{{ path('projects_test_event', {id: project.id}) }}" class="form">
+                    <label class="field">
+                        <span class="field-label">Optional message</span>
+                        <input type="text" name="message" placeholder="Hello from Bugbeat">
+                    </label>
+                    {{ csrf.input('project_action') }}
+                    <div class="form-actions">
+                        <button type="submit" class="btn">Send test event</button>
+                    </div>
+                </form>
+            </article>
         </div>
-        <p class="muted">Use this DSN in your Sentry-compatible SDK. Examples below.</p>
 
-        <h3>Alerts</h3>
-        {% set level_labels = {10: 'fatal', 8: 'error', 6: 'warning', 4: 'info', 2: 'debug'} %}
-        <dl class="settings-dl">
-            <dt>Telegram</dt>
-            <dd>{{ project.telegram_enabled ? 'on' : 'off' }}</dd>
-            <dt>New issue</dt>
-            <dd>{{ project.alert_on_new ? 'on' : 'off' }}</dd>
-            <dt>Regression</dt>
-            <dd>{{ project.alert_on_regression ? 'on' : 'off' }}</dd>
-            <dt>Minimum level</dt>
-            <dd><code>{{ level_labels[project.alert_min_level] ?? project.alert_min_level }}</code></dd>
-            <dt>Volume threshold</dt>
-            <dd>{% if project.alert_threshold_count %}one alert at <code>{{ project.alert_threshold_count }}</code> events{% else %}<span class="muted">—</span>{% endif %}</dd>
-            <dt>Chat override</dt>
-            <dd>{% if project.telegram_chat_id %}<code>{{ project.telegram_chat_id }}</code>{% else %}<span class="muted">global</span>{% endif %}</dd>
-        </dl>
-        <p class="muted small"><a href="{{ path('projects_edit', {id: project.id}) }}">Edit alert settings</a></p>
+        <aside class="project-side">
+            <article class="project-detail">
+                <h2>Alerts</h2>
+                {% set level_labels = {10: 'fatal', 8: 'error', 6: 'warning', 4: 'info', 2: 'debug'} %}
+                <dl class="settings-dl">
+                    <dt>Telegram</dt>
+                    <dd>{{ project.telegram_enabled ? 'on' : 'off' }}</dd>
+                    <dt>New issue</dt>
+                    <dd>{{ project.alert_on_new ? 'on' : 'off' }}</dd>
+                    <dt>Regression</dt>
+                    <dd>{{ project.alert_on_regression ? 'on' : 'off' }}</dd>
+                    <dt>Minimum level</dt>
+                    <dd><code>{{ level_labels[project.alert_min_level] ?? project.alert_min_level }}</code></dd>
+                    <dt>Volume threshold</dt>
+                    <dd>{% if project.alert_threshold_count %}one alert at <code>{{ project.alert_threshold_count }}</code> events{% else %}<span class="muted">—</span>{% endif %}</dd>
+                    <dt>Chat override</dt>
+                    <dd>{% if project.telegram_chat_id %}<code>{{ project.telegram_chat_id }}</code>{% else %}<span class="muted">global</span>{% endif %}</dd>
+                </dl>
+                <p class="muted small"><a href="{{ path('projects_edit', {id: project.id}) }}">Edit alert settings</a></p>
+            </article>
 
-        <h3>PHP</h3>
-        <pre><code>{{ project.snippet_php }}</code></pre>
-
-        <h3>Node.js</h3>
-        <pre><code>{{ project.snippet_node }}</code></pre>
-
-        <h3>Rotate DSN key</h3>
-        <p class="muted">Regenerate the public key. The old key stops accepting events immediately.</p>
-        <form method="post"
-              action="{{ path('projects_regenerate_dsn', {id: project.id}) }}"
-              class="inline-form"
-              data-confirm="Rotate the DSN? All running applications will need to be updated."
-              data-confirm-title="Rotate DSN key"
-              data-confirm-ok="Rotate">
-            {{ csrf.input('project_action') }}
-            <button type="submit" class="btn">Regenerate DSN</button>
-        </form>
-
-        <h3>Send a test event</h3>
-        <form method="post" action="{{ path('projects_test_event', {id: project.id}) }}" class="form">
-            <label class="field">
-                <span class="field-label">Optional message</span>
-                <input type="text" name="message" placeholder="Hello from Bugbeat">
-            </label>
-            {{ csrf.input('project_action') }}
-            <button type="submit" class="btn">Send test event</button>
-        </form>
-    </article>
+            <article class="project-detail">
+                <h2>Rotate DSN key</h2>
+                <p class="muted">Regenerate the public key. The old key stops accepting events immediately.</p>
+                <form method="post"
+                      action="{{ path('projects_regenerate_dsn', {id: project.id}) }}"
+                      class="inline-form"
+                      data-confirm="Rotate the DSN? All running applications will need to be updated."
+                      data-confirm-title="Rotate DSN key"
+                      data-confirm-ok="Rotate">
+                    {{ csrf.input('project_action') }}
+                    <button type="submit" class="btn">Regenerate DSN</button>
+                </form>
+            </article>
+        </aside>
+    </div>
 </section>
 {% endblock %}

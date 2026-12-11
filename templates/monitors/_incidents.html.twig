@@ -1,6 +1,6 @@
 {% import 'macros/empty_state.html.twig' as empty %}
 {# Incident history. Included by the detail page and swapped out-of-band by the poller. #}
-<aside class="monitor-section monitor-layout__aside"
+<aside class="monitor-section"
        id="monitor-live-incidents"
        aria-labelledby="monitor-incidents-heading"{% if oob|default(false) %} hx-swap-oob="true"{% endif %}>
     <h2 id="monitor-incidents-heading">Incidents <span class="muted small">{{ incidents|length }}</span></h2>

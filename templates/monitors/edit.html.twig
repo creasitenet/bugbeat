@@ -16,7 +16,7 @@
 
     <div class="form-panel">
     <form method="post" action="{{ path('monitors_edit', {id: monitor.id}) }}" class="form">
-        {% include 'monitors/_form.html.twig' with {form: form, with_enabled: true} only %}
+        {% include 'monitors/_form.html.twig' with {form: form, with_enabled: true, with_alerts: true} only %}
         {{ csrf.input('monitor_action') }}
         <div class="form-actions">
             <a href="{{ path('monitors_get', {id: monitor.id}) }}" class="btn">Cancel</a>

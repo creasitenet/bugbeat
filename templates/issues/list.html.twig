@@ -21,7 +21,7 @@
 
 <section class="page">
     <header class="page-header">
-        <h1>Issues</h1>
+        <h1>Issues {% include 'issues/_count.html.twig' with {pagination: pagination} only %}</h1>
     </header>
 
     <form method="get"

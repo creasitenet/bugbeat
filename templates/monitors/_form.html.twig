@@ -1,5 +1,6 @@
-{# form: { name, url, interval_sec, enabled? }; with_enabled: bool #}
+{# form: { name, url, interval_sec, enabled?, telegram_enabled?, telegram_chat_id?, alert_on_down?, alert_on_recovered? }; with_enabled: bool; with_alerts: bool #}
 {% set with_enabled = with_enabled|default(false) %}
+{% set with_alerts = with_alerts|default(false) %}
 <label class="field">
     <span class="field-label">Name</span>
     <input type="text" name="name" value="{{ form.name }}" required maxlength="120" autofocus>
@@ -16,8 +17,55 @@
     <span class="field-hint">Minimum 60 s. Failed checks back off to twice the interval.</span>
 </label>
 {% if with_enabled %}
-<label class="field-inline">
-    <input type="checkbox" name="enabled" value="1" {% if form.enabled ?? true %}checked{% endif %}>
-    <span>Checks enabled</span>
-</label>
+<div class="field-switch">
+    <label class="switch">
+        <input type="checkbox" name="enabled" value="1" class="switch-input" {% if form.enabled ?? true %}checked{% endif %}>
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-copy">
+            <span class="switch-copy-title">Checks enabled</span>
+            <span class="switch-copy-hint muted small">Pause or resume uptime checks for this monitor.</span>
+        </span>
+    </label>
+</div>
+{% endif %}
+{% if with_alerts %}
+<div class="form-section">
+    <h2 class="form-section-title">Alerts</h2>
+    <p class="muted small">Telegram alerts for this monitor. The bot token and default chat ID are configured globally in Settings.</p>
+
+    <label class="switch">
+        <input type="checkbox" name="telegram_enabled" value="1" class="switch-input" {% if form.telegram_enabled ?? true %}checked{% endif %}>
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-copy">
+            <span class="switch-copy-title">Telegram alerts for this monitor</span>
+            <span class="switch-copy-hint muted small">Uses the global bot token.</span>
+        </span>
+    </label>
+
+    <label class="switch">
+        <input type="checkbox" name="alert_on_down" value="1" class="switch-input" {% if form.alert_on_down ?? true %}checked{% endif %}>
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-copy">
+            <span class="switch-copy-title">Alert when the monitor goes DOWN</span>
+            <span class="switch-copy-hint muted small">Sent after two consecutive failed checks.</span>
+        </span>
+    </label>
+
+    <label class="switch">
+        <input type="checkbox" name="alert_on_recovered" value="1" class="switch-input" {% if form.alert_on_recovered ?? true %}checked{% endif %}>
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-copy">
+            <span class="switch-copy-title">Alert when the monitor recovers</span>
+            <span class="switch-copy-hint muted small">Sent when the endpoint is reachable again.</span>
+        </span>
+    </label>
+
+    <label class="field">
+        <span class="field-label">Telegram chat ID override (optional)</span>
+        <input type="text" name="telegram_chat_id" maxlength="64"
+               value="{{ form.telegram_chat_id ?? '' }}"
+               placeholder="Use the global chat ID">
+        <span class="field-hint">Send this monitor's alerts to another chat or channel. The bot token stays global.</span>
+    </label>
+</div>
 {% endif %}

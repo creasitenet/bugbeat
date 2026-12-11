@@ -67,7 +67,10 @@
             {% include 'monitors/_daily.html.twig' with {days: days} only %}
         </div>
 
-        {% include 'monitors/_incidents.html.twig' with {incidents: incidents} only %}
+        <div class="monitor-layout__aside">
+            {% include 'monitors/_incidents.html.twig' with {incidents: incidents} only %}
+            {% include 'monitors/_alerts.html.twig' with {monitor: monitor} only %}
+        </div>
     </div>
 </section>
 {% endblock %}

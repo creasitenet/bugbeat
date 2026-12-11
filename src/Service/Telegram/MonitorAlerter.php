@@ -21,6 +21,10 @@ final class MonitorAlerter
 
     public function onDown(Monitor $monitor, ?string $error): void
     {
+        if (!$monitor->isTelegramEnabled() || !$monitor->isAlertOnDown()) {
+            return;
+        }
+
         $this->notify(\sprintf(
             "[uptime] DOWN — %s\n%s\n_%s_",
             TelegramChannel::escape($monitor->getName()),
@@ -31,6 +35,10 @@ final class MonitorAlerter
 
     public function onRecovered(Monitor $monitor, ?int $downtimeSeconds): void
     {
+        if (!$monitor->isTelegramEnabled() || !$monitor->isAlertOnRecovered()) {
+            return;
+        }
+
         $this->notify(\sprintf(
             "[uptime] RECOVERED — %s\n%s\n_Downtime: %s_",
             TelegramChannel::escape($monitor->getName()),
@@ -42,7 +50,7 @@ final class MonitorAlerter
     private function notify(string $text, Monitor $monitor, string $kind): void
     {
         try {
-            $this->telegram->notify($text);
+            $this->telegram->notify($text, $monitor->getTelegramChatId());
         } catch (\Throwable $e) {
             $this->logger->warning('MonitorAlerter: notify failed', [
                 'monitor_id' => $monitor->getId(),

@@ -1,0 +1,15 @@
+{# monitor: view-model from MonitorService::viewData #}
+<section class="monitor-section" aria-labelledby="monitor-alerts-heading">
+    <h2 id="monitor-alerts-heading">Alerts</h2>
+    <dl class="settings-dl">
+        <dt>Telegram</dt>
+        <dd>{{ monitor.telegram_enabled ? 'on' : 'off' }}</dd>
+        <dt>On DOWN</dt>
+        <dd>{{ monitor.alert_on_down ? 'on' : 'off' }}</dd>
+        <dt>On recovery</dt>
+        <dd>{{ monitor.alert_on_recovered ? 'on' : 'off' }}</dd>
+        <dt>Chat override</dt>
+        <dd>{% if monitor.telegram_chat_id %}<code>{{ monitor.telegram_chat_id }}</code>{% else %}<span class="muted">global</span>{% endif %}</dd>
+    </dl>
+    <p class="muted small"><a href="{{ path('monitors_edit', {id: monitor.id}) }}">Edit alert settings</a></p>
+</section>

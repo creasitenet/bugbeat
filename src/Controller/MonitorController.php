@@ -110,6 +110,7 @@ final class MonitorController extends AbstractController
         if ($request->isMethod('POST')) {
             $this->guardCsrf($request, self::CSRF_TOKEN);
             $form = $this->readForm($request);
+            $alerts = $this->readAlertForm($request);
             $enabled = $request->request->has('enabled');
 
             try {
@@ -120,11 +121,18 @@ final class MonitorController extends AbstractController
                     $form['interval_sec'],
                     $enabled,
                 );
+                $this->monitors->updateAlertSettings(
+                    $monitor,
+                    $alerts['telegram_enabled'],
+                    $alerts['alert_on_down'],
+                    $alerts['alert_on_recovered'],
+                    $alerts['telegram_chat_id'],
+                );
             } catch (BadRequestHttpException $e) {
                 return $this->render('monitors/edit.html.twig', [
                     'title' => 'Edit '.$monitor->getName().' — Bugbeat',
                     'error' => $e->getMessage(),
-                    'form' => $form + ['enabled' => $enabled],
+                    'form' => $form + ['enabled' => $enabled] + $alerts,
                     'monitor' => MonitorService::viewData($monitor),
                 ]);
             }
@@ -142,6 +150,10 @@ final class MonitorController extends AbstractController
                 'url' => $monitor->getUrl(),
                 'interval_sec' => $monitor->getIntervalSec(),
                 'enabled' => $monitor->isEnabled(),
+                'telegram_enabled' => $monitor->isTelegramEnabled(),
+                'telegram_chat_id' => $monitor->getTelegramChatId(),
+                'alert_on_down' => $monitor->isAlertOnDown(),
+                'alert_on_recovered' => $monitor->isAlertOnRecovered(),
             ],
             'monitor' => MonitorService::viewData($monitor),
         ]);
@@ -191,6 +203,24 @@ final class MonitorController extends AbstractController
             'name' => trim((string) $request->request->get('name', '')),
             'url' => trim((string) $request->request->get('url', '')),
             'interval_sec' => (int) $request->request->get('interval_sec', 300),
+        ];
+    }
+
+    /**
+     * @return array{
+     *     telegram_enabled: bool,
+     *     alert_on_down: bool,
+     *     alert_on_recovered: bool,
+     *     telegram_chat_id: string|null
+     * }
+     */
+    private function readAlertForm(Request $request): array
+    {
+        return [
+            'telegram_enabled' => $request->request->getBoolean('telegram_enabled'),
+            'alert_on_down' => $request->request->getBoolean('alert_on_down'),
+            'alert_on_recovered' => $request->request->getBoolean('alert_on_recovered'),
+            'telegram_chat_id' => trim((string) $request->request->get('telegram_chat_id', '')) ?: null,
         ];
     }
 }

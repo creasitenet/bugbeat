@@ -45,6 +45,18 @@ final class Monitor
     #[ORM\Column(name: 'is_enabled')]
     private bool $enabled = true;
 
+    #[ORM\Column(name: 'telegram_enabled')]
+    private bool $telegramEnabled = true;
+
+    #[ORM\Column(name: 'telegram_chat_id', length: 64, nullable: true)]
+    private ?string $telegramChatId = null;
+
+    #[ORM\Column(name: 'alert_on_down')]
+    private bool $alertOnDown = true;
+
+    #[ORM\Column(name: 'alert_on_recovered')]
+    private bool $alertOnRecovered = true;
+
     #[ORM\Column(length: 16)]
     private string $status = self::STATUS_UNKNOWN;
 
@@ -130,6 +142,55 @@ final class Monitor
     {
         $this->enabled = $enabled;
         $this->updatedAt = $now;
+    }
+
+    public function isTelegramEnabled(): bool
+    {
+        return $this->telegramEnabled;
+    }
+
+    public function setTelegramEnabled(bool $telegramEnabled): self
+    {
+        $this->telegramEnabled = $telegramEnabled;
+
+        return $this;
+    }
+
+    public function getTelegramChatId(): ?string
+    {
+        return $this->telegramChatId;
+    }
+
+    public function setTelegramChatId(?string $telegramChatId): self
+    {
+        $telegramChatId = $telegramChatId !== null ? trim($telegramChatId) : null;
+        $this->telegramChatId = $telegramChatId !== '' ? mb_substr($telegramChatId, 0, 64) : null;
+
+        return $this;
+    }
+
+    public function isAlertOnDown(): bool
+    {
+        return $this->alertOnDown;
+    }
+
+    public function setAlertOnDown(bool $alertOnDown): self
+    {
+        $this->alertOnDown = $alertOnDown;
+
+        return $this;
+    }
+
+    public function isAlertOnRecovered(): bool
+    {
+        return $this->alertOnRecovered;
+    }
+
+    public function setAlertOnRecovered(bool $alertOnRecovered): self
+    {
+        $this->alertOnRecovered = $alertOnRecovered;
+
+        return $this;
     }
 
     /** Forget the last probe state, e.g. when the monitor is paused. */
