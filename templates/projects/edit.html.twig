@@ -10,7 +10,7 @@
         <h1>Edit {{ project.name }}</h1>
     </header>
 
-    {% if error %}
+    {% if error is defined %}
         <p class="flash flash-error">{{ error }}</p>
     {% endif %}
 
@@ -82,6 +82,31 @@
                        value="{{ project.telegram_chat_id ?? '' }}"
                        placeholder="Use the global chat ID">
                 <span class="field-hint">Send this project's alerts to another chat or channel. Add the bot there first; the bot token stays global.</span>
+            </label>
+
+            <label class="switch">
+                <input type="checkbox" name="webhook_enabled" value="1" class="switch-input" {% if project.webhook_enabled %}checked{% endif %}>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-copy">
+                    <span class="switch-copy-title">Webhook alerts for this project</span>
+                    <span class="switch-copy-hint muted small">POST a small JSON event to Logswire or another endpoint.</span>
+                </span>
+            </label>
+
+            <label class="field">
+                <span class="field-label">Webhook URL (optional)</span>
+                <input type="url" name="webhook_url" maxlength="2048"
+                       value="{{ project.webhook_url ?? '' }}"
+                       placeholder="https://logswire.example/hooks/bugbeat">
+                <span class="field-hint">Receives <code>issue.new</code>, <code>issue.regression</code> and <code>issue.threshold</code> events.</span>
+            </label>
+
+            <label class="field">
+                <span class="field-label">Webhook signing secret (optional)</span>
+                <input type="password" name="webhook_secret" maxlength="128"
+                       value="{{ project.webhook_secret ?? '' }}"
+                       placeholder="Leave empty to disable signing" autocomplete="off">
+                <span class="field-hint">When set, requests include <code>X-Bugbeat-Signature: sha256=…</code>.</span>
             </label>
         </div>
 

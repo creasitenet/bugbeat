@@ -151,6 +151,8 @@ Resolved issues reopen automatically when a new event arrives. Enable **Alert wh
 
 The same credentials power uptime alerts: `[uptime] DOWN` and `[uptime] RECOVERED` are sent on status transitions only. Per-monitor alert toggles and chat ID overrides live in **Edit monitor → Alerts**.
 
+Projects and monitors can also send a generic JSON webhook alongside Telegram. Configure the URL in the project/monitor alert settings; set an optional signing secret to receive `X-Bugbeat-Signature: sha256=…`. Events are `issue.new`, `issue.regression`, `issue.threshold`, `monitor.down` and `monitor.recovered`. This is the intended bridge for Logswire or any other consumer.
+
 ## Uptime monitors
 
 Add monitors from **Monitors** in the dashboard (`http(s)` URLs only, interval

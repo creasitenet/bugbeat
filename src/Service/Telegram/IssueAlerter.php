@@ -8,56 +8,50 @@ use App\Entity\Event;
 use App\Entity\Issue;
 use App\Entity\Project;
 use App\Service\Issue\IssueLevel;
+use App\Service\Webhook\WebhookNotifier;
 use Psr\Log\LoggerInterface;
 
 /**
- * Sends Telegram alerts according to the project's alert settings: new issue,
+ * Sends alerts according to the project's alert settings: new issue,
  * regression, minimum level, optional volume threshold and chat override.
+ * Telegram and generic webhook delivery are independent.
  */
 final class IssueAlerter
 {
     public function __construct(
         private readonly TelegramChannel $telegram,
         private readonly LoggerInterface $logger,
+        private readonly ?WebhookNotifier $webhooks = null,
     ) {
     }
 
     public function onNewIssue(Project $project, Issue $issue, Event $event): void
     {
-        if ($issue->isMuted()) {
-            return;
-        }
-        if (!$project->isTelegramEnabled() || !$project->isAlertOnNew()) {
+        if ($issue->isMuted() || !$project->isAlertOnNew()) {
             return;
         }
         if ($event->getLevel() < $project->getAlertMinLevel()) {
             return;
         }
 
-        $this->send($project, $issue, $this->buildMessage($project, $issue, $event, '1st occurrence'));
+        $this->send('issue.new', $project, $issue, $event, $this->buildMessage($project, $issue, $event, '1st occurrence'));
     }
 
     public function onReopenedIssue(Project $project, Issue $issue, Event $event): void
     {
-        if ($issue->isMuted()) {
-            return;
-        }
-        if (!$project->isTelegramEnabled() || !$project->isAlertOnRegression()) {
+        if ($issue->isMuted() || !$project->isAlertOnRegression()) {
             return;
         }
         if ($event->getLevel() < $project->getAlertMinLevel()) {
             return;
         }
 
-        $this->send($project, $issue, $this->buildMessage($project, $issue, $event, 'reopened'));
+        $this->send('issue.regression', $project, $issue, $event, $this->buildMessage($project, $issue, $event, 'reopened'));
     }
 
     public function onThreshold(Project $project, Issue $issue, Event $event): void
     {
         if ($issue->isMuted()) {
-            return;
-        }
-        if (!$project->isTelegramEnabled()) {
             return;
         }
         $threshold = $project->getAlertThresholdCount();
@@ -68,20 +62,30 @@ final class IssueAlerter
             return;
         }
 
-        $this->send($project, $issue, $this->buildMessage($project, $issue, $event, sprintf('%d events', $threshold)));
+        $this->send(
+            'issue.threshold',
+            $project,
+            $issue,
+            $event,
+            $this->buildMessage($project, $issue, $event, sprintf('%d events', $threshold)),
+        );
     }
 
-    private function send(Project $project, Issue $issue, string $text): void
+    private function send(string $eventName, Project $project, Issue $issue, Event $event, string $text): void
     {
-        try {
-            $this->telegram->notify($text, $project->getTelegramChatId());
-        } catch (\Throwable $e) {
-            $this->logger->warning('IssueAlerter: notify failed', [
-                'project_id' => $project->getId(),
-                'issue_id' => $issue->getId(),
-                'error' => $e->getMessage(),
-            ]);
+        if ($project->isTelegramEnabled()) {
+            try {
+                $this->telegram->notify($text, $project->getTelegramChatId());
+            } catch (\Throwable $e) {
+                $this->logger->warning('IssueAlerter: notify failed', [
+                    'project_id' => $project->getId(),
+                    'issue_id' => $issue->getId(),
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
+
+        $this->webhooks?->sendIssue($eventName, $project, $issue, $event);
     }
 
     private function buildMessage(Project $project, Issue $issue, Event $event, string $state): string

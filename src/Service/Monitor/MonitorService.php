@@ -82,12 +82,18 @@ final class MonitorService
         bool $alertOnDown,
         bool $alertOnRecovered,
         ?string $telegramChatId,
+        bool $webhookEnabled,
+        ?string $webhookUrl,
+        ?string $webhookSecret,
     ): Monitor {
         $monitor
             ->setTelegramEnabled($telegramEnabled)
             ->setAlertOnDown($alertOnDown)
             ->setAlertOnRecovered($alertOnRecovered)
-            ->setTelegramChatId($telegramChatId);
+            ->setTelegramChatId($telegramChatId)
+            ->setWebhookEnabled($webhookEnabled)
+            ->setWebhookUrl(self::validateWebhookUrl($webhookUrl))
+            ->setWebhookSecret($webhookSecret);
 
         $this->em->flush();
 
@@ -151,6 +157,9 @@ final class MonitorService
             'telegram_chat_id' => $monitor->getTelegramChatId(),
             'alert_on_down' => $monitor->isAlertOnDown(),
             'alert_on_recovered' => $monitor->isAlertOnRecovered(),
+            'webhook_enabled' => $monitor->isWebhookEnabled(),
+            'webhook_url' => $monitor->getWebhookUrl(),
+            'webhook_secret' => $monitor->getWebhookSecret(),
             'status' => $monitor->getStatus(),
             'status_since' => $monitor->getStatusSince(),
             'last_checked_at' => $monitor->getLastCheckedAt(),
@@ -160,6 +169,27 @@ final class MonitorService
             'next_check_at' => $monitor->getNextCheckAt(),
             'created_at' => $monitor->getCreatedAt(),
         ];
+    }
+
+    private static function validateWebhookUrl(?string $url): ?string
+    {
+        $url = $url !== null ? trim($url) : null;
+        if ($url === null || $url === '') {
+            return null;
+        }
+        if (mb_strlen($url) > 2048) {
+            throw new BadRequestHttpException('Webhook URL is too long (max 2048 chars).');
+        }
+
+        $parts = parse_url($url);
+        if (!\is_array($parts) || !isset($parts['scheme'], $parts['host']) || $parts['host'] === '') {
+            throw new BadRequestHttpException('Webhook URL must be absolute, e.g. https://example.com/hook.');
+        }
+        if (!\in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+            throw new BadRequestHttpException('Webhook URL must use http:// or https://.');
+        }
+
+        return $url;
     }
 
     /**

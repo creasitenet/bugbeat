@@ -9,6 +9,7 @@ use App\Entity\Issue;
 use App\Entity\Project;
 use App\Service\Telegram\IssueAlerter;
 use App\Service\Telegram\TelegramChannel;
+use App\Service\Webhook\WebhookNotifier;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -166,6 +167,21 @@ final class IssueAlerterTest extends TestCase
         $project = $this->project()->setAlertThresholdCount(5);
         $issue = $this->issue()->setCount(5)->muteUntil(new \DateTimeImmutable('+1 hour'));
         (new IssueAlerter($telegram, new NullLogger()))->onThreshold($project, $issue, $this->event(8));
+    }
+
+    public function testWebhookSendsEvenWhenTelegramIsDisabled(): void
+    {
+        $telegram = $this->createMock(TelegramChannel::class);
+        $telegram->expects(self::never())->method('notify');
+
+        $webhooks = $this->createMock(WebhookNotifier::class);
+        $webhooks->expects(self::once())
+            ->method('sendIssue')
+            ->with('issue.new', self::anything(), self::anything(), self::anything());
+
+        $project = $this->project()->setTelegramEnabled(false)->setWebhookEnabled(true);
+        (new IssueAlerter($telegram, new NullLogger(), $webhooks))
+            ->onNewIssue($project, $this->issue(), $this->event(8));
     }
 
     public function testUsesProjectChatOverride(): void

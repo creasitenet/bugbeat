@@ -50,6 +50,8 @@ only alert channel.
 - Grouping no longer includes source line numbers, so adding unrelated lines does
   not split an issue. Message-only events normalize URLs, UUIDs, IPs, hashes and
   numbers, and hashed JS bundle names are collapsed before fingerprinting.
+- Optional signed JSON webhooks per project and monitor (`issue.*` and
+  `monitor.*` events), running alongside Telegram for Logswire integration.
 - Issue list filters on `since` / `until` (inclusive), per-row Resolve/Reopen
   actions returning to the filtered list.
 - Post-login **Overview** (`/dashboard`): counts, recent issues, monitors down; README screenshots updated.

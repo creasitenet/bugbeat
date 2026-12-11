@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Telegram;
 use App\Entity\Monitor;
 use App\Service\Telegram\MonitorAlerter;
 use App\Service\Telegram\TelegramChannel;
+use App\Service\Webhook\WebhookNotifier;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -69,6 +70,20 @@ final class MonitorAlerterTest extends TestCase
 
         $monitor = $this->monitor()->setTelegramChatId('-1001234567890');
         (new MonitorAlerter($telegram, new NullLogger()))->onDown($monitor, 'HTTP 500');
+    }
+
+    public function testWebhookSendsEvenWhenTelegramIsDisabled(): void
+    {
+        $telegram = $this->createMock(TelegramChannel::class);
+        $telegram->expects(self::never())->method('notify');
+
+        $webhooks = $this->createMock(WebhookNotifier::class);
+        $webhooks->expects(self::once())
+            ->method('sendMonitor')
+            ->with('monitor.down', self::anything(), 'HTTP 500', null);
+
+        $monitor = $this->monitor()->setTelegramEnabled(false)->setWebhookEnabled(true);
+        (new MonitorAlerter($telegram, new NullLogger(), $webhooks))->onDown($monitor, 'HTTP 500');
     }
 
     public function testSwallowsNotifyFailuresAndLogsWarning(): void

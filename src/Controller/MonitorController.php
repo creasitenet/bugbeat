@@ -127,6 +127,9 @@ final class MonitorController extends AbstractController
                     $alerts['alert_on_down'],
                     $alerts['alert_on_recovered'],
                     $alerts['telegram_chat_id'],
+                    $alerts['webhook_enabled'],
+                    $alerts['webhook_url'],
+                    $alerts['webhook_secret'],
                 );
             } catch (BadRequestHttpException $e) {
                 return $this->render('monitors/edit.html.twig', [
@@ -154,6 +157,9 @@ final class MonitorController extends AbstractController
                 'telegram_chat_id' => $monitor->getTelegramChatId(),
                 'alert_on_down' => $monitor->isAlertOnDown(),
                 'alert_on_recovered' => $monitor->isAlertOnRecovered(),
+                'webhook_enabled' => $monitor->isWebhookEnabled(),
+                'webhook_url' => $monitor->getWebhookUrl(),
+                'webhook_secret' => $monitor->getWebhookSecret(),
             ],
             'monitor' => MonitorService::viewData($monitor),
         ]);
@@ -211,7 +217,10 @@ final class MonitorController extends AbstractController
      *     telegram_enabled: bool,
      *     alert_on_down: bool,
      *     alert_on_recovered: bool,
-     *     telegram_chat_id: string|null
+     *     telegram_chat_id: string|null,
+     *     webhook_enabled: bool,
+     *     webhook_url: string|null,
+     *     webhook_secret: string|null
      * }
      */
     private function readAlertForm(Request $request): array
@@ -221,6 +230,9 @@ final class MonitorController extends AbstractController
             'alert_on_down' => $request->request->getBoolean('alert_on_down'),
             'alert_on_recovered' => $request->request->getBoolean('alert_on_recovered'),
             'telegram_chat_id' => trim((string) $request->request->get('telegram_chat_id', '')) ?: null,
+            'webhook_enabled' => $request->request->getBoolean('webhook_enabled'),
+            'webhook_url' => trim((string) $request->request->get('webhook_url', '')) ?: null,
+            'webhook_secret' => trim((string) $request->request->get('webhook_secret', '')) ?: null,
         ];
     }
 }

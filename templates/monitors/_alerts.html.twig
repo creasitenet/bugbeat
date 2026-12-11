@@ -10,6 +10,12 @@
         <dd>{{ monitor.alert_on_recovered ? 'on' : 'off' }}</dd>
         <dt>Chat override</dt>
         <dd>{% if monitor.telegram_chat_id %}<code>{{ monitor.telegram_chat_id }}</code>{% else %}<span class="muted">global</span>{% endif %}</dd>
+        <dt>Webhook</dt>
+        <dd>{{ monitor.webhook_enabled ? 'on' : 'off' }}</dd>
+        {% if monitor.webhook_enabled and monitor.webhook_url %}
+            <dt>Webhook URL</dt>
+            <dd><code>{{ monitor.webhook_url }}</code></dd>
+        {% endif %}
     </dl>
     <p class="muted small"><a href="{{ path('monitors_edit', {id: monitor.id}) }}">Edit alert settings</a></p>
 </section>

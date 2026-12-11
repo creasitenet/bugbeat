@@ -53,6 +53,10 @@ services:
             $envBotToken: '%env(BUGBEAT_TELEGRAM_BOT_TOKEN)%'
             $envChatId: '%env(BUGBEAT_TELEGRAM_CHAT_ID)%'
 
+    App\Service\Webhook\WebhookNotifier:
+        arguments:
+            $publicUrl: '%env(default:app_public_url_default:APP_PUBLIC_URL)%'
+
     App\Service\Ingest\IngestLimits:
         arguments:
             $maxBodyBytes: '%env(int:default:ingest_default_max_body_bytes:BUGBEAT_INGEST_MAX_BODY_BYTES)%'

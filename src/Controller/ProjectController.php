@@ -92,6 +92,9 @@ final class ProjectController extends AbstractController
             $thresholdRaw = trim((string) $request->request->get('alert_threshold_count', ''));
             $threshold = $thresholdRaw === '' ? null : max(1, (int) $thresholdRaw);
             $chatId = trim((string) $request->request->get('telegram_chat_id', '')) ?: null;
+            $webhookEnabled = $request->request->getBoolean('webhook_enabled');
+            $webhookUrl = trim((string) $request->request->get('webhook_url', '')) ?: null;
+            $webhookSecret = trim((string) $request->request->get('webhook_secret', '')) ?: null;
             try {
                 $project = $this->projects->update($project, $name, $active);
                 $this->projects->updateAlertSettings(
@@ -102,6 +105,9 @@ final class ProjectController extends AbstractController
                     $alertMinLevel,
                     $threshold,
                     $chatId,
+                    $webhookEnabled,
+                    $webhookUrl,
+                    $webhookSecret,
                 );
             } catch (BadRequestHttpException $e) {
                 return $this->render('projects/edit.html.twig', [

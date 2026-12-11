@@ -99,6 +99,12 @@
                     <dd>{% if project.alert_threshold_count %}one alert at <code>{{ project.alert_threshold_count }}</code> events{% else %}<span class="muted">—</span>{% endif %}</dd>
                     <dt>Chat override</dt>
                     <dd>{% if project.telegram_chat_id %}<code>{{ project.telegram_chat_id }}</code>{% else %}<span class="muted">global</span>{% endif %}</dd>
+                    <dt>Webhook</dt>
+                    <dd>{{ project.webhook_enabled ? 'on' : 'off' }}</dd>
+                    {% if project.webhook_enabled and project.webhook_url %}
+                        <dt>Webhook URL</dt>
+                        <dd><code>{{ project.webhook_url }}</code></dd>
+                    {% endif %}
                 </dl>
                 <p class="muted small"><a href="{{ path('projects_edit', {id: project.id}) }}">Edit alert settings</a></p>
             </article>

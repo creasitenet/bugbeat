@@ -1,4 +1,4 @@
-{# form: { name, url, interval_sec, enabled?, telegram_enabled?, telegram_chat_id?, alert_on_down?, alert_on_recovered? }; with_enabled: bool; with_alerts: bool #}
+{# form: { name, url, interval_sec, enabled?, telegram_enabled?, telegram_chat_id?, alert_on_down?, alert_on_recovered?, webhook_enabled?, webhook_url?, webhook_secret? }; with_enabled: bool; with_alerts: bool #}
 {% set with_enabled = with_enabled|default(false) %}
 {% set with_alerts = with_alerts|default(false) %}
 <label class="field">
@@ -66,6 +66,31 @@
                value="{{ form.telegram_chat_id ?? '' }}"
                placeholder="Use the global chat ID">
         <span class="field-hint">Send this monitor's alerts to another chat or channel. The bot token stays global.</span>
+    </label>
+
+    <label class="switch">
+        <input type="checkbox" name="webhook_enabled" value="1" class="switch-input" {% if form.webhook_enabled ?? false %}checked{% endif %}>
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-copy">
+            <span class="switch-copy-title">Webhook alerts for this monitor</span>
+            <span class="switch-copy-hint muted small">POST DOWN / RECOVERED events to Logswire or another endpoint.</span>
+        </span>
+    </label>
+
+    <label class="field">
+        <span class="field-label">Webhook URL (optional)</span>
+        <input type="url" name="webhook_url" maxlength="2048"
+               value="{{ form.webhook_url ?? '' }}"
+               placeholder="https://logswire.example/hooks/bugbeat">
+        <span class="field-hint">Receives <code>monitor.down</code> and <code>monitor.recovered</code> events.</span>
+    </label>
+
+    <label class="field">
+        <span class="field-label">Webhook signing secret (optional)</span>
+        <input type="password" name="webhook_secret" maxlength="128"
+               value="{{ form.webhook_secret ?? '' }}"
+               placeholder="Leave empty to disable signing" autocomplete="off">
+        <span class="field-hint">When set, requests include <code>X-Bugbeat-Signature: sha256=…</code>.</span>
     </label>
 </div>
 {% endif %}

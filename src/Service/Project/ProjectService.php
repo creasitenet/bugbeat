@@ -79,6 +79,9 @@ final class ProjectService
         int $alertMinLevel,
         ?int $alertThresholdCount,
         ?string $telegramChatId,
+        bool $webhookEnabled,
+        ?string $webhookUrl,
+        ?string $webhookSecret,
     ): Project {
         $project
             ->setTelegramEnabled($telegramEnabled)
@@ -86,7 +89,10 @@ final class ProjectService
             ->setAlertOnRegression($alertOnRegression)
             ->setAlertMinLevel(max(IssueLevel::TRACE, min(IssueLevel::FATAL, $alertMinLevel)))
             ->setAlertThresholdCount($alertThresholdCount)
-            ->setTelegramChatId($telegramChatId);
+            ->setTelegramChatId($telegramChatId)
+            ->setWebhookEnabled($webhookEnabled)
+            ->setWebhookUrl(self::validateWebhookUrl($webhookUrl))
+            ->setWebhookSecret($webhookSecret);
 
         $this->em->flush();
 
@@ -126,6 +132,9 @@ final class ProjectService
             'alert_on_regression' => $project->isAlertOnRegression(),
             'alert_min_level' => $project->getAlertMinLevel(),
             'alert_threshold_count' => $project->getAlertThresholdCount(),
+            'webhook_enabled' => $project->isWebhookEnabled(),
+            'webhook_url' => $project->getWebhookUrl(),
+            'webhook_secret' => $project->getWebhookSecret(),
             'snippet_php' => self::phpSnippet($dsn),
             'snippet_node' => self::nodeSnippet($dsn),
         ];
@@ -153,6 +162,27 @@ final class ProjectService
             $host,
             rawurlencode($project->getSlug()),
         );
+    }
+
+    private static function validateWebhookUrl(?string $url): ?string
+    {
+        $url = $url !== null ? trim($url) : null;
+        if ($url === null || $url === '') {
+            return null;
+        }
+        if (mb_strlen($url) > 2048) {
+            throw new BadRequestHttpException('Webhook URL is too long (max 2048 chars).');
+        }
+
+        $parts = parse_url($url);
+        if (!\is_array($parts) || !isset($parts['scheme'], $parts['host']) || $parts['host'] === '') {
+            throw new BadRequestHttpException('Webhook URL must be absolute, e.g. https://example.com/hook.');
+        }
+        if (!\in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+            throw new BadRequestHttpException('Webhook URL must use http:// or https://.');
+        }
+
+        return $url;
     }
 
     private static function phpSnippet(string $dsn): string

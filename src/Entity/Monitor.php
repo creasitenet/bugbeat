@@ -57,6 +57,15 @@ final class Monitor
     #[ORM\Column(name: 'alert_on_recovered')]
     private bool $alertOnRecovered = true;
 
+    #[ORM\Column(name: 'webhook_enabled')]
+    private bool $webhookEnabled = false;
+
+    #[ORM\Column(name: 'webhook_url', length: 2048, nullable: true)]
+    private ?string $webhookUrl = null;
+
+    #[ORM\Column(name: 'webhook_secret', length: 128, nullable: true)]
+    private ?string $webhookSecret = null;
+
     #[ORM\Column(length: 16)]
     private string $status = self::STATUS_UNKNOWN;
 
@@ -164,7 +173,9 @@ final class Monitor
     public function setTelegramChatId(?string $telegramChatId): self
     {
         $telegramChatId = $telegramChatId !== null ? trim($telegramChatId) : null;
-        $this->telegramChatId = $telegramChatId !== '' ? mb_substr($telegramChatId, 0, 64) : null;
+        $this->telegramChatId = $telegramChatId !== null && $telegramChatId !== ''
+            ? mb_substr($telegramChatId, 0, 64)
+            : null;
 
         return $this;
     }
@@ -189,6 +200,48 @@ final class Monitor
     public function setAlertOnRecovered(bool $alertOnRecovered): self
     {
         $this->alertOnRecovered = $alertOnRecovered;
+
+        return $this;
+    }
+
+    public function isWebhookEnabled(): bool
+    {
+        return $this->webhookEnabled;
+    }
+
+    public function setWebhookEnabled(bool $webhookEnabled): self
+    {
+        $this->webhookEnabled = $webhookEnabled;
+
+        return $this;
+    }
+
+    public function getWebhookUrl(): ?string
+    {
+        return $this->webhookUrl;
+    }
+
+    public function setWebhookUrl(?string $webhookUrl): self
+    {
+        $webhookUrl = $webhookUrl !== null ? trim($webhookUrl) : null;
+        $this->webhookUrl = $webhookUrl !== null && $webhookUrl !== ''
+            ? mb_substr($webhookUrl, 0, 2048)
+            : null;
+
+        return $this;
+    }
+
+    public function getWebhookSecret(): ?string
+    {
+        return $this->webhookSecret;
+    }
+
+    public function setWebhookSecret(?string $webhookSecret): self
+    {
+        $webhookSecret = $webhookSecret !== null ? trim($webhookSecret) : null;
+        $this->webhookSecret = $webhookSecret !== null && $webhookSecret !== ''
+            ? mb_substr($webhookSecret, 0, 128)
+            : null;
 
         return $this;
     }
