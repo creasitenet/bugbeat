@@ -3,9 +3,10 @@
 ![Bugbeat overview dashboard](docs/screenshots/overview.png)
 
 **Self-hosted error tracking with basic HTTP uptime.**
+
 Bugbeat accepts Sentry SDK envelopes, groups events into issues, stores the
-debug context Sentry sends, and sends Telegram or webhook alerts. One Docker
-Compose stack: PostgreSQL 16 plus the app on FrankenPHP.
+debug context Sentry sends, and sends Telegram or webhook alerts. The stack is
+PostgreSQL 16 plus FrankenPHP in one Docker Compose file.
 
 It is built for one host and one team. The scope is errors, issues, stacktraces,
 basic uptime checks and alerts. It is not an APM, a log platform, or a
@@ -18,19 +19,19 @@ Screens: [overview](docs/screenshots/overview.png) · [issues](docs/screenshots/
 
 ## Documentation
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — services, ingest/probe flows, data model, retention, failure modes.
-- [`docs/COMPARISON.md`](docs/COMPARISON.md) — Bugbeat vs Sentry self-hosted, GlitchTip, Bugsink, Uptime Kuma, Gatus.
-- [`docs/INGEST.md`](docs/INGEST.md) — Sentry envelope HTTP contract, limits, errors.
-- [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md) — outbound webhook payloads, signature and consumer checklist.
-- [`SECURITY.md`](SECURITY.md) — threat model, DSN handling, proxy/TLS, SSRF guard.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — UI direction and scope.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — services, ingest/probe flows, data model.
+- [`docs/INGEST.md`](docs/INGEST.md) — Sentry envelope HTTP contract.
+- [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md) — outbound webhook payloads and signatures.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — local checks, code layout, migrations.
+- [`SECURITY.md`](SECURITY.md) — threat model and production checklist.
+- [`ROADMAP.md`](ROADMAP.md) — what may come next.
 
 ## Requirements
 
 - Docker 24+ with Compose v2
-- A reachable host:port (default: `:8080`)
-- ~1.5 GB RAM available for the full Compose stack (Postgres, app, worker, probe)
-- ~250 MB for the image, plus disk for the database and backups
+- A reachable host:port (default `:8080`)
+- ~1.5 GB RAM for the full stack
+- Disk for PostgreSQL data and backups
 
 ## Install
 
@@ -40,15 +41,11 @@ cp .env.example .env
 
 Edit `.env`:
 
-- `APP_SECRET` — generate one with `openssl rand -hex 32`. The app refuses to
-  start with `APP_ENV=prod` while the placeholder from `.env.example` is in place.
-- `APP_PUBLIC_URL` — public HTTPS URL (e.g. `https://bugbeat.example.com`)
-- `POSTGRES_PASSWORD` — **required**: Compose refuses to start while it is empty.
-  Generate one with `openssl rand -hex 32`.
-- `APP_HTTP_PORT` — host port published by Docker (default `8080`; change it,
-  and `APP_PUBLIC_URL` with it, if the port is already taken)
-- `TRUSTED_PROXIES` — the proxy IP/CIDR when TLS is terminated in front of the app
-  (needed for real client IPs, `Secure` cookies and HSTS)
+- `APP_SECRET` — random 32+ chars (`openssl rand -hex 32`)
+- `APP_PUBLIC_URL` — public HTTPS URL used in DSNs and links
+- `POSTGRES_PASSWORD` — required by Compose
+- `APP_HTTP_PORT` — host port, default `8080`
+- `TRUSTED_PROXIES` — proxy IP/CIDR when TLS terminates in front of the app
 
 ```bash
 docker compose up -d --build
@@ -56,46 +53,26 @@ curl http://localhost:8080/healthz
 # {"status":"ok","db":"up"}
 ```
 
-Migrations run automatically when the app container starts. The `postgres`
-data lives in the `bugbeat-pgdata` named volume, so `docker compose down`
-keeps it (`down -v` deletes it).
+Migrations run when the app container starts. PostgreSQL data lives in the
+`bugbeat-pgdata` volume; `docker compose down` keeps it, `down -v` deletes it.
 
-Create admin (no web signup):
+Create the first admin (there is no web signup):
 
 ```bash
 docker compose exec bugbeat bin/console app:owner:create admin --password='choose-one' --admin
 ```
 
-Log in at `http://localhost:8080/` — you land on **Overview** (projects, monitors,
-issues, 24 h ingest). Create a project, copy the DSN from **Projects**.
+Log in at `http://localhost:8080/`. Create a project, then copy its DSN from
+**Projects**.
 
-Security (proxy, DSN, NPM): [`SECURITY.md`](SECURITY.md).
-
-Smoke test: `./scripts/smoke-sentry.sh` (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
-
-### Prebuilt image (no clone)
-
-Multi-arch images (`linux/amd64`, `linux/arm64`) are published to GitHub
-Container Registry by CI on every push to `main` and every `v*` tag:
+Prebuilt images are published on GHCR:
 
 ```bash
 docker pull ghcr.io/creasitenet/bugbeat:latest
-```
-
-With `compose.yaml` and `.env` at hand, run the published image instead of
-building locally:
-
-```bash
 BUGBEAT_IMAGE=ghcr.io/creasitenet/bugbeat:latest docker compose up -d --no-build
 ```
 
-On `main` CI publishes `latest`, `main` and `sha-<short>`. Pushing a `v*` tag
-adds the matching semver tags (`1.0.0`, `1.0`, `1`). If the GHCR package is
-still private, log in first with `docker login ghcr.io`.
-
 ## Point a Sentry SDK at Bugbeat
-
-DSN shape:
 
 ```text
 http://<public_key>@<host>:8080/<project-slug>
@@ -106,107 +83,80 @@ import sentry_sdk
 sentry_sdk.init(dsn="http://<public_key>@localhost:8080/<slug>")
 ```
 
-The DSN ends with the project slug: SDKs append `/api/<project-slug>/envelope/`
-themselves. Browser SDKs only enforce a *numeric* project id in debug builds, so
-keep `__SENTRY_DEBUG__` disabled (the default in production bundles).
+SDKs append `/api/<project-slug>/envelope/` themselves. Browser SDKs only
+enforce a numeric project id in debug builds, so keep `__SENTRY_DEBUG__`
+disabled in production bundles.
 
 HTTP ingest details: [`docs/INGEST.md`](docs/INGEST.md).
 
-No SDK wired yet? `./scripts/demo-traffic.sh --dsn '<dsn>'` pushes realistic
-grouped demo events (PHP/browser exceptions, tags, releases, `--loop` mode).
+No SDK wired yet? `./scripts/demo-traffic.sh --dsn '<dsn>'` sends realistic
+grouped demo events.
 
 ### Levels
 
-Sentry events carry a level (`fatal`, `error`, `warning`, `info`, `debug`; some
-SDKs also emit the legacy JS `log` level). Exceptions default to `error`, while
-`captureMessage` usually defaults to `info`. Bugbeat accepts all of them.
+Sentry events carry a level (`fatal`, `error`, `warning`, `info`, `debug`;
+some SDKs also emit the legacy JS `log` level). Exceptions default to `error`,
+`captureMessage` usually defaults to `info`.
 
-`BUGBEAT_INGEST_MIN_LEVEL` is a **noise gate** applied before storage: the
-default `6` drops `info`/`debug`/`trace`. Lower it to keep those levels; the
-Issues filter and each project's alert threshold then expose the same values.
-`log` is stored in the `info` bucket.
+`BUGBEAT_INGEST_MIN_LEVEL` drops events before storage. The default `6` keeps
+warning and above. Lower it to keep info/debug/trace; the Issues filter and
+project alert threshold then expose the same values.
 
 ## Issues
 
-Resolved issues reopen when a new event arrives. Enable **Alert when a resolved
-issue comes back** in the project's alert settings to also send an alert on that
-transition.
-
-When an issue is resolved with a release, events from that release or older are
-ignored; only newer releases can reopen it. **Resolve in next release** keeps
-the issue quiet during the rollout and resolves it when a newer release arrives.
-
-Issues can be muted for 1 hour, 24 hours, 7 days or 30 days. Muted issues stay
-visible but stop sending new/regression/threshold alerts.
+Muted issues stay visible but stop sending alerts for the selected duration.
+Resolved issues reopen when a new event arrives. When resolution is tied to a
+release, events from that release or older are ignored; only a newer release can
+reopen it. **Resolve in next release** stays quiet during the rollout.
 
 Duplicate issues can be merged from the issue sidebar. Merged issues are hidden
-from the default list (filter **Merged** to find them) and can be unmerged;
-their occurrences move back to their original issue.
+from the default list and can be unmerged.
 
-## Optional: Telegram alerts
+## Alerts
 
-Set `BUGBEAT_TELEGRAM_BOT_TOKEN` and `BUGBEAT_TELEGRAM_CHAT_ID` in `.env`, restart. One message per **new** issue (not per repeat). Test from **Settings → Send test message**.
+Telegram is configured globally in `.env`:
 
-Each project and each monitor can override the destination chat ID while reusing the same bot token. Add the bot to the target group/channel first; a single bot can message several chats, but Bugbeat sends each alert to exactly one destination (override or global fallback).
+```env
+BUGBEAT_TELEGRAM_BOT_TOKEN=
+BUGBEAT_TELEGRAM_CHAT_ID=
+```
 
-The same credentials power uptime alerts: `[uptime] DOWN` and `[uptime] RECOVERED` are sent on status transitions only. Per-monitor alert toggles and chat ID overrides live in **Edit monitor → Alerts**.
+Test it from **Settings → Send test message**. Each project and monitor can
+override the destination chat ID.
 
-Projects and monitors can also send a generic JSON webhook alongside Telegram. Configure the URL in the project/monitor alert settings; set an optional signing secret to receive `X-Bugbeat-Signature: sha256=…`. Events are `issue.new`, `issue.regression`, `issue.threshold`, `monitor.down` and `monitor.recovered`. Payload and signature details: [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md).
+Projects and monitors can also POST a small JSON webhook. Configure the URL and
+an optional signing secret in the project/monitor alert settings. Events are
+`issue.new`, `issue.regression`, `issue.threshold`, `monitor.down` and
+`monitor.recovered`. See [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md).
 
 ## Uptime monitors
 
-Add monitors from **Monitors** in the dashboard (`http(s)` URLs only, interval
-≥ 60 s). The list shows a 24-bar sparkline (height = latency, red = down) and
-the 24 h uptime; the detail page has a 24 h / 7 d / 30 d range switch, uptime
-bars, a latency chart and the incident history. All charts are server-rendered
-SVG — no chart library, no extra JS.
+Add monitors from **Monitors** (`http(s)` URLs, interval ≥ 60 s). The list shows
+a 24-bar latency strip and 24 h uptime; the detail page has 24 h / 7 d / 30 d
+ranges, latency, availability and incidents.
 
-Checks are aggregated on write: **no raw check is stored.** Each probe updates
-one hourly and one daily bucket (`BUGBEAT_UPTIME_HOUR_RETENTION_DAYS` / `BUGBEAT_UPTIME_RETENTION_DAYS`),
-so 60 probes at a 60 s interval become a single hourly row. Uptime is always
-`up_count / probe_count`; gaps with no probes are drawn as empty, never as 0 %.
-Day buckets are aligned on **UTC midnight** and every timestamp is displayed in
-UTC, so what you read in the dashboard matches the database and your logs.
-A monitor flips to `DOWN` after **2 consecutive failures**, so a single blip
-does not open an incident.
+Checks are aggregated on write: no raw probe is stored. Each check updates one
+hourly and one daily bucket. Uptime is `up_count / probe_count`; gaps are drawn
+as empty. A monitor flips to `DOWN` after two consecutive failures.
 
-Checks run in a dedicated `probe` container so a busy web process never delays
-them:
+The probe container runs `app:probe:loop`. Tuning lives in `.env`:
 
-```bash
-docker compose ps
-docker compose logs -f probe
-```
+| Variable | Default |
+|---|---:|
+| `BUGBEAT_UPTIME_TICK_SECONDS` | 10 |
+| `BUGBEAT_UPTIME_PROBE_BATCH` | 20 |
+| `BUGBEAT_UPTIME_HTTP_TIMEOUT_MS` | 5000 |
+| `BUGBEAT_UPTIME_RETRY_COUNT` | 2 |
+| `BUGBEAT_UPTIME_HOUR_RETENTION_DAYS` | 10 |
+| `BUGBEAT_UPTIME_RETENTION_DAYS` | 90 |
 
-The probe reuses the web image (`bugbeat:prod`) with `BUGBEAT_ROLE=probe`,
-which skips migrations and FrankenPHP, then runs `app:probe:loop`. It waits for
-the web container to be healthy, so the schema is always migrated first.
+## Reverse proxy
 
-Tuning (`.env`, restart required):
+Keep the app port on loopback and terminate TLS in front of it. Set
+`APP_PUBLIC_URL` to the public HTTPS URL and `TRUSTED_PROXIES` to the proxy
+IP/CIDR.
 
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `BUGBEAT_UPTIME_TICK_SECONDS` | `10` | Scheduler wake-up interval |
-| `BUGBEAT_UPTIME_PROBE_BATCH` | `20` | Max monitors probed per tick |
-| `BUGBEAT_UPTIME_HTTP_TIMEOUT_MS` | `5000` | Per-request timeout |
-| `BUGBEAT_UPTIME_RETRY_COUNT` | `2` | Retries within a single cycle |
-| `BUGBEAT_UPTIME_RETRY_DELAY_SECONDS` | `1` | Delay between retries |
-| `BUGBEAT_UPTIME_HOUR_RETENTION_DAYS` | `10` | Hourly buckets kept |
-| `BUGBEAT_UPTIME_RETENTION_DAYS` | `90` | Daily buckets + incidents kept |
-
-A monitor that goes DOWN is re-checked every `interval × 2` (minimum 120 s) to
-avoid hammering a dead host.
-
-## Behind a reverse proxy
-
-Set `TRUSTED_PROXIES` and `APP_PUBLIC_URL` to your public HTTPS URL.
-
-By default the app port is published on **`127.0.0.1` only**, so it cannot be
-reached from the Internet without a proxy. Do not widen that binding unless you
-have a firewall rule you trust.
-
-**Case 1 — proxy on the host** (Caddy on the VPS, not in Docker): forward to the
-published port, e.g. `127.0.0.1:${APP_HTTP_PORT}`.
+Host proxy example:
 
 ```caddy
 bugbeat.example.com {
@@ -214,23 +164,15 @@ bugbeat.example.com {
 }
 ```
 
-**Case 2 — NPM (or similar) in Docker on a shared network** (several stacks on one
-machine): copy the proxy override and recreate the stack:
+For a proxy in Docker on a shared network:
 
 ```bash
 cp compose.override.yaml.example compose.override.yaml
 docker compose up -d
 ```
 
-The override attaches `bugbeat` to the external `proxy-tier` network. In NPM set
-Forward Hostname to `bugbeat`, port `8080` (not the loopback host-mapped port).
-Keep the override in place: it is gitignored, so `git pull` cannot silently drop
-the proxy wiring. The external network name (`proxy-tier`, `web`, …) is yours —
-adjust it in the override. Postgres and `probe` stay on `bugbeat-net` only.
-
-Once the proxy is in front, set `TRUSTED_PROXIES` to its IP/CIDR. Without it,
-Symfony sees the proxy as the client: rate limits are shared by every visitor,
-the session cookie is not marked `Secure`, and HSTS is not emitted.
+The override attaches `bugbeat` to `proxy-tier`. In Nginx Proxy Manager use
+`bugbeat` as hostname and port `8080`.
 
 ## Backups
 
@@ -239,111 +181,67 @@ docker compose exec bugbeat bin/console app:db:backup
 docker compose exec bugbeat bin/console app:db:restore /app/var/backups/bugbeat-YYYYmmdd-HHMMSS.sql --force
 ```
 
-`app:db:backup` runs `pg_dump` (plain SQL, `--clean --if-exists --no-owner`)
-against the same connection as the app and writes to `./var/backups/` by
-default (`--output/-o` to change). The dump is created with mode `0600` because
-it contains event payloads, but it is **not encrypted**: encrypt it or store it
-on an encrypted volume before copying it off the host. Restore drops and
-recreates the schema, so stop `bugbeat`, `probe` and `worker` first. Copy dumps
-off the host: the Postgres data itself lives in a Docker volume, not in
-`./var/data/`.
+Dumps are plain SQL and mode `0600`; encrypt them or store them on encrypted
+media. Stop `bugbeat`, `probe` and `worker` before restoring.
 
-Without the container, plain Postgres tools work too:
+## Maintenance
 
-```bash
-pg_dump --clean --if-exists --no-owner "$DATABASE_URL" > bugbeat.sql
-psql "$DATABASE_URL" -f bugbeat.sql
-```
+Automatic retention runs on the `worker`:
 
-## Maintenance & database size
+- errors: `BUGBEAT_RETENTION_DAYS` (default 15)
+- uptime hourly buckets: `BUGBEAT_UPTIME_HOUR_RETENTION_DAYS` (default 10)
+- uptime daily buckets + incidents: `BUGBEAT_UPTIME_RETENTION_DAYS` (default 90)
 
-**Retention is automatic** (default `BUGBEAT_RETENTION_DAYS=15`): the **`worker`**
-service runs Symfony Scheduler + Messenger — error retention prune once per day (throttled,
-state in `bugbeat-runtime` at `/data/.retention_last_run`), uptime retention prune
-hourly. Telegram alerts are queued on the same worker (not on the ingest or probe
-path). No host cron.
-
-If the **`worker` service is stopped**, automatic retention prunes and outbound alerts queue
-up (or stall) until it is back. Uptime **checks** still run when only `probe` is up;
-ingest and the UI keep working. Manual error prune:
-`docker compose exec bugbeat bin/console app:retention:cleanup`.
+Manual error prune:
 
 ```bash
-docker compose logs -f worker
+docker compose exec bugbeat bin/console app:retention:cleanup
 ```
 
-- Tune: `BUGBEAT_RETENTION_DAYS` in `.env`, restart.
-- Force prune: `docker compose exec bugbeat bin/console app:retention:cleanup`
-- **Overview** (`/dashboard`): headline counts and recent issues (cheap queries).
-- **Settings** (admin): retention status, Telegram test, payload-based capacity projection.
-
-Steady-state sizing (typical PHP error, ~4–5 KiB per occurrence with full payload today):
-
-```text
-rows kept    ≈  occurrences per day × BUGBEAT_RETENTION_DAYS
-disk usage   ≈  rows × ~4–5 KiB  (plus indexes, ~×1.5)
-```
-
-| Occurrences / day | ~15 days retention |
-|--------------------|--------------------|
-| 20 | ~2 MiB |
-| 200 | ~20 MiB |
-| 2 000 | ~200 MiB |
-
-Comfort zone: **tens to low hundreds of MiB**. Postgres handles multi-GB data
-fine, but backups and issue detail load get heavier — shorten retention or trim
-SDK context first.
+**Settings** (admin) shows retention status, Telegram, and a database-size
+estimate.
 
 ## Architecture
 
 ```text
-Sentry SDK → POST /api/{slug}/envelope/ → IngestService → PostgreSQL (issues + events)
-                                              ↓
-                              Messenger (notifications queue)
-Twig UI ← Overview, IssueService, MonitorPresenter
+Sentry SDK -> /api/{slug}/envelope/ -> IngestService -> PostgreSQL
+                                              |
+                                              -> Messenger notifications -> worker -> Telegram/webhook
 
-app:probe:loop → HTTP probes → PostgreSQL (metric buckets + incidents, aggregated per tick)
-              ↓
-   Messenger (monitor alerts)
-
-worker: messenger:consume + Scheduler → error/uptime retention prune, Telegram send
+probe -> HTTP checks -> MetricBucketWriter -> PostgreSQL
+worker -> retention prunes
 ```
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full service
-topology, request/probe flows, data model, retention, failure modes, and design
-decisions.
-
-Symfony layout: `Controller/`, `Service/<feature>/`, `Repository/`, `Entity/`. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full flows and data
+model.
 
 ### Database schema
 
-| Environment | How the schema is created |
-|-------------|---------------------------|
-| **Docker / PostgreSQL** | Doctrine migrations on container start (`doctrine:migrations:migrate`) |
-| **PHPUnit** | Doctrine `SchemaTool` from `src/Entity/` (file-backed SQLite — migrations are not run) |
-| **CI** | Migrations from an empty PostgreSQL database, then `doctrine:schema:validate` |
-
-When you change an entity, update the entity **and** the initial migration (or add a new migration) before shipping. `doctrine:schema:validate` against Postgres catches drift.
+| Environment | Schema source |
+|---|---|
+| Docker / PostgreSQL | Doctrine migrations on container start |
+| PHPUnit | `SchemaTool` from entities, file-backed SQLite |
+| CI | migrations from an empty PostgreSQL database, then `doctrine:schema:validate` |
 
 ### Console commands
 
-Run inside the app container unless you have `DATABASE_URL` locally:
+Run inside the app container:
 
 ```bash
 docker compose exec bugbeat bin/console <command>
 ```
 
 | Command | Purpose |
-|---------|---------|
-| `app:owner:create` | First admin user (required once; no web signup) |
-| `app:user:password` | Reset a local user's password |
-| `app:project:create` | Create a project and print DSN parts (smoke / ops) |
+|---|---|
+| `app:owner:create` | First admin user |
+| `app:user:password` | Reset a password |
+| `app:project:create` | Create a project and print DSN parts |
 | `app:db:backup` | `pg_dump` to `./var/backups/` |
-| `app:db:restore` | Restore a dump (`--force` after stopping app, probe and worker) |
-| `app:retention:cleanup` | Delete events/issues past `BUGBEAT_RETENTION_DAYS` |
-| `app:probe:loop` | HTTP probe scheduler (used by the `probe` Compose service, not the web container) |
+| `app:db:restore` | Restore a dump |
+| `app:retention:cleanup` | Delete data past retention |
+| `app:probe:loop` | Uptime probe loop |
 
-List everything: `bin/console list app`.
+List all: `bin/console list app`.
 
 ## Updating
 
@@ -352,19 +250,12 @@ git pull
 docker compose up -d --build
 ```
 
-This rebuilds the **bugbeat**, **probe** and **worker** images (same Dockerfile, different `BUGBEAT_ROLE` / command). Postgres keeps its data in the `bugbeat-pgdata` volume. After a UI-heavy release, refresh [`docs/screenshots/`](docs/screenshots/) if the README hero looks stale (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
-
-## Roadmap
-
-[`ROADMAP.md`](ROADMAP.md) — planned features after the first public release
-(notifications, background jobs, UI polish). Not a commitment on dates.
-
 ## Contributing
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md)
+See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 
-MIT. Vendored frontend assets keep their upstream licenses:
+MIT. Vendored assets keep their upstream licenses:
 [`public/js/htmx.LICENSE`](public/js/htmx.LICENSE) (Zero-Clause BSD) and
 [`public/fonts/LICENSE`](public/fonts/LICENSE) (SIL OFL 1.1).

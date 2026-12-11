@@ -246,7 +246,7 @@ final class SentryPayloadMapper
 
     /**
      * Normalize variable-looking parts of a message-only event, in the spirit
-     * of Sentry/Bugsink value normalization.
+     * of Sentry value normalization.
      */
     private static function normalizeMessage(string $message): string
     {
