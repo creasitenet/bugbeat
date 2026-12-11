@@ -5,7 +5,7 @@
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block body %}
-<section class="page">
+<section class="page" id="top">
     <header class="page-header page-header--issue">
         <div class="page-header-body">
             <div class="issue-title-row">
@@ -35,6 +35,7 @@
     {% endfor %}
 
     <div class="issue-detail-grid">
+        <div class="issue-detail-main">
         <article class="issue-panel">
             <div class="issue-panel-heading">
                 <h2>Stacktrace</h2>
@@ -86,7 +87,7 @@
 
         {% if issue.breadcrumbs|length > 0 %}
             <article class="issue-panel">
-                <h2>Breadcrumbs <span class="muted small">{{ issue.breadcrumbs|length }}</span></h2>
+                <h2>Breadcrumbs <span class="panel-count">({{ issue.breadcrumbs|length }})</span></h2>
                 <ol class="event-breadcrumbs">
                     {% for crumb in issue.breadcrumbs %}
                         <li class="event-breadcrumb">
@@ -105,6 +106,7 @@
                 </ol>
             </article>
         {% endif %}
+        </div>
 
         <aside class="issue-detail-side">
             <div class="issue-panel">
@@ -178,8 +180,11 @@
                 </div>
             {% endif %}
 
-            <div class="issue-panel">
-                <h2>Recent occurrences</h2>
+            <details class="issue-panel issue-panel--collapsible">
+                <summary>
+                    <span>Recent occurrences</span>
+                    <span class="panel-count">({{ issue.occurrences|length }})</span>
+                </summary>
                 {% if issue.occurrences is empty %}
                     {{ empty.block('No occurrences stored', null, null, null, 'default', true, true, 'issue') }}
                 {% else %}
@@ -209,8 +214,10 @@
                         {% endfor %}
                     </ul>
                 {% endif %}
-            </div>
+            </details>
         </aside>
     </div>
+
+    <a class="back-to-top" href="#top" aria-label="Back to top">↑ Top</a>
 </section>
 {% endblock %}

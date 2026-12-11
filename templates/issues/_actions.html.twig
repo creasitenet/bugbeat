@@ -11,14 +11,16 @@
     {% else %}
         <form method="post" action="{{ path('issues_mute', {id: issue.id}) }}" class="issue-mute-form">
             {{ csrf.input('issue_action') }}
-            <label class="visually-hidden" for="issue-mute-duration">Mute duration</label>
-            <select id="issue-mute-duration" name="duration" class="filter-select">
-                <option value="1h">1 hour</option>
-                <option value="24h" selected>24 hours</option>
-                <option value="7d">7 days</option>
-                <option value="30d">30 days</option>
-            </select>
-            <button type="submit" class="btn">Mute</button>
+            <details class="issue-mute-menu">
+                <summary class="btn">Mute <span aria-hidden="true">▾</span></summary>
+                <div class="issue-mute-options">
+                    <p class="issue-mute-label muted small">Pause alerts for</p>
+                    <button type="submit" name="duration" value="1h">1 hour</button>
+                    <button type="submit" name="duration" value="24h">24 hours</button>
+                    <button type="submit" name="duration" value="7d">7 days</button>
+                    <button type="submit" name="duration" value="30d">30 days</button>
+                </div>
+            </details>
         </form>
     {% endif %}
     {% if issue.status == 'unresolved' %}

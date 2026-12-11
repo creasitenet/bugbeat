@@ -52,6 +52,9 @@ only alert channel.
   numbers, and hashed JS bundle names are collapsed before fingerprinting.
 - Optional signed JSON webhooks per project and monitor (`issue.*` and
   `monitor.*` events), running alongside Telegram for Logswire integration.
+- Issue page UI polish: integrated mute-duration menu, discreet breadcrumb count,
+  denser source context, context-first two-column layout, collapsible recent
+  occurrences and a scroll-to-top control.
 - Issue list filters on `since` / `until` (inclusive), per-row Resolve/Reopen
   actions returning to the filtered list.
 - Post-login **Overview** (`/dashboard`): counts, recent issues, monitors down; README screenshots updated.

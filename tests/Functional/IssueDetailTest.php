@@ -123,7 +123,7 @@ final class IssueDetailTest extends WebTestCase
         self::assertResponseIsSuccessful();
 
         self::assertStringContainsString($project->getName(), $crawler->filter('.issue-header-meta')->text());
-        self::assertGreaterThan(0, $crawler->filter('.issue-detail-grid > .issue-panel .stacktrace li')->count());
+        self::assertGreaterThan(0, $crawler->filter('.issue-detail-main .stacktrace li')->count());
         self::assertGreaterThan(0, $crawler->filter('.occurrence-history li')->count());
         self::assertStringContainsString('production', $crawler->filter('.occurrence-history')->text());
         self::assertStringContainsString('192.0.2.44', $crawler->filter('.occurrence-history')->text());
@@ -216,7 +216,11 @@ final class IssueDetailTest extends WebTestCase
         self::assertNotNull($issue);
 
         $crawler = $client->request('GET', '/issues/'.$issue->getId());
-        $client->submit($crawler->selectButton('Mute')->form(['duration' => '1h']));
+        $token = (string) $crawler->filter('form.issue-mute-form input[name="_csrf_token"]')->attr('value');
+        $client->request('POST', '/issues/'.$issue->getId().'/mute', [
+            '_csrf_token' => $token,
+            'duration' => '1h',
+        ]);
         self::assertResponseRedirects('/issues/'.$issue->getId());
 
         $em->clear();

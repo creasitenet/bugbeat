@@ -260,4 +260,28 @@
   window.setInterval(tickLiveTimestamps, 1000);
   document.body.addEventListener('htmx:afterSwap', tickLiveTimestamps);
   document.body.addEventListener('htmx:oobAfterSwap', tickLiveTimestamps);
+
+  // ——— Issue page: back to top & mute menu ———
+  var backToTop = document.querySelector('.back-to-top');
+
+  function toggleBackToTop() {
+    if (!backToTop) {
+      return;
+    }
+    backToTop.classList.toggle('is-visible', window.scrollY > 400);
+  }
+
+  if (backToTop) {
+    window.addEventListener('scroll', toggleBackToTop, { passive: true });
+    toggleBackToTop();
+  }
+
+  document.addEventListener('click', function (event) {
+    var menu = event.target.closest ? event.target.closest('details.issue-mute-menu') : null;
+    document.querySelectorAll('details.issue-mute-menu[open]').forEach(function (open) {
+      if (open !== menu) {
+        open.removeAttribute('open');
+      }
+    });
+  });
 })();
