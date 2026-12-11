@@ -1,8 +1,7 @@
 # Comparison
 
-This page explains what Bugbeat is for and what it is not. It is a **scope
-comparison**, not a benchmark. Self-hosted products and their limits change;
-verify the linked documentation before making a decision.
+Scope comparison with other self-hosted error trackers and uptime tools. The
+landscape changes; check the linked documentation before choosing.
 
 Last reviewed: **2026-11-26**.
 
@@ -40,7 +39,7 @@ ClickHouse, Kafka, or managed dependency.
 | Tenancy | Single-tenant | Multi-tenant capable | Organizations / teams | Users / teams | Single instance | Single config |
 | Managed option | No | Sentry SaaS | GlitchTip hosted | Bugsink hosted | Hosted options / self-host | Self-host |
 
-## What Bugbeat deliberately does not do
+## Scope
 
 - **APM, traces, waterfall views, span storage.** Those belong to a full
   observability product.
@@ -50,8 +49,8 @@ ClickHouse, Kafka, or managed dependency.
 - **Audit SEO, status pages.**
 - **Multi-tenant RBAC, teams, billing, managed hosting.**
 
-If you need one of those, use a product built for it. Bugbeat's value is that it
-does a small job with a small stack.
+If you need one of those, use a product built for it. Bugbeat does a small job
+with a small stack.
 
 ## Where Bugbeat fits
 
@@ -81,8 +80,7 @@ recommends 32 GB. It ships monthly releases with upgrade stops and no dedicated
 self-hosted support.
 
 Bugbeat makes the opposite trade: fewer features, one database, one small
-Compose stack, and a codebase you can read in an afternoon. That is the entire
-point.
+Compose stack, and a codebase you can read in an afternoon.
 
 ## Why not GlitchTip or Bugsink?
 
@@ -90,15 +88,15 @@ Both are credible projects and may be a better fit depending on your priorities.
 
 - **GlitchTip** is MIT-licensed, Sentry-compatible, and covers errors,
   performance, uptime, and logs. It runs on PostgreSQL with optional
-  Valkey/Redis and recommends around 512 MB RAM. If you want the most features
-  per megabyte, GlitchTip is a strong choice.
+  Valkey/Redis and recommends around 512 MB RAM. If you want more features in
+  one app, GlitchTip is a good choice.
 - **Bugsink** is a focused error tracker: Sentry SDK compatible, one container,
   SQLite by default (MySQL/PostgreSQL supported), no traces or uptime. It is
   source-available under PolyForm Shield, not OSI open source.
 
-Bugbeat's difference is not “more features”. It is **PHP/Symfony + PostgreSQL
-only**, with a small codebase and a single Compose stack. If that is not a
-benefit for you, GlitchTip or Bugsink may be the better tool.
+Bugbeat is PHP/Symfony + PostgreSQL only, with a small codebase and a single
+Compose stack. If that is not a benefit for you, GlitchTip or Bugsink may be the
+better tool.
 
 ## Why not Uptime Kuma or Gatus?
 

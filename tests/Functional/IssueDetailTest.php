@@ -342,6 +342,27 @@ final class IssueDetailTest extends WebTestCase
         self::assertSame(1, $em->getRepository(\App\Entity\Event::class)->count(['issue' => $kept]));
     }
 
+    public function testResolveWithoutCsrfTokenIsRejected(): void
+    {
+        $client = static::createClient();
+        $this->login($client);
+
+        $project = $this->createProject('csrf-'.bin2hex(random_bytes(4)));
+        $this->postEnvelope($client, $project, [
+            'level' => 'error',
+            'message' => 'csrf smoke',
+            'exception' => ['values' => [['type' => 'CsrfError', 'value' => 'csrf smoke']]],
+        ]);
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $issue = $em->getRepository(\App\Entity\Issue::class)->findOneBy(['project' => $project]);
+        self::assertNotNull($issue);
+
+        $client->request('POST', '/issues/'.$issue->getId().'/resolve');
+
+        self::assertResponseStatusCodeSame(400);
+    }
+
     private function login(\Symfony\Bundle\FrameworkBundle\KernelBrowser $client): void
     {
         $em = $client->getContainer()->get(EntityManagerInterface::class);

@@ -11,7 +11,7 @@ self-hosted tool; it will not grow into a full observability platform.
 
 ## Non-goals
 
-Bugbeat is intentionally narrow. The following are out of scope by design, not
+Bugbeat has a narrow scope. The following are out of scope by design, not
 “not yet”:
 
 - APM, distributed tracing, span storage, service maps.

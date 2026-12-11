@@ -31,26 +31,26 @@ class Project
     #[ORM\Column]
     private bool $active = true;
 
-    #[ORM\Column(name: 'telegram_enabled')]
+    #[ORM\Column(name: 'telegram_enabled', options: ['default' => true])]
     private bool $telegramEnabled = true;
 
     #[ORM\Column(name: 'telegram_chat_id', length: 64, nullable: true)]
     private ?string $telegramChatId = null;
 
-    #[ORM\Column(name: 'alert_on_new')]
+    #[ORM\Column(name: 'alert_on_new', options: ['default' => true])]
     private bool $alertOnNew = true;
 
-    #[ORM\Column(name: 'alert_on_regression')]
+    #[ORM\Column(name: 'alert_on_regression', options: ['default' => false])]
     private bool $alertOnRegression = false;
 
     /** Sentry severity threshold; 8 is ERROR. */
-    #[ORM\Column(name: 'alert_min_level', type: Types::SMALLINT)]
+    #[ORM\Column(name: 'alert_min_level', type: Types::SMALLINT, options: ['default' => 8])]
     private int $alertMinLevel = 8;
 
     #[ORM\Column(name: 'alert_threshold_count', nullable: true)]
     private ?int $alertThresholdCount = null;
 
-    #[ORM\Column(name: 'webhook_enabled')]
+    #[ORM\Column(name: 'webhook_enabled', options: ['default' => false])]
     private bool $webhookEnabled = false;
 
     #[ORM\Column(name: 'webhook_url', length: 2048, nullable: true)]

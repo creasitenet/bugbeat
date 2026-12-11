@@ -5,14 +5,12 @@ monitor**. It accepts Sentry SDK envelopes, groups exceptions into issues,
 checks HTTP endpoints, and sends Telegram alerts on new issues and uptime
 transitions.
 
-The whole product runs on **PostgreSQL 16 + FrankenPHP**. There is no Redis,
+The stack runs on **PostgreSQL 16 + FrankenPHP**. There is no Redis,
 ClickHouse, Kafka, object store, or managed dependency. The target deployment is
-one small VPS and one team; the code is intentionally small enough to read
-end-to-end.
+one small VPS and one team; the code is small enough to read end-to-end.
 
-This document describes how the pieces fit together and why. The HTTP contract
-for Sentry ingest lives in [`INGEST.md`](INGEST.md); the threat model lives in
-[`../SECURITY.md`](../SECURITY.md).
+The HTTP contract for Sentry ingest lives in [`INGEST.md`](INGEST.md); the
+threat model lives in [`../SECURITY.md`](../SECURITY.md).
 
 ## 1. Services
 
@@ -122,8 +120,8 @@ checks.
    server rejects HEAD with 405/501.
 4. Redirects are followed manually (max 10 hops, `http(s)` only). Every hop is
    checked by `MetadataEndpointGuard` before the request is sent. Cloud metadata
-   endpoints are always blocked; RFC1918/loopback targets are intentionally
-   allowed because self-hosters often monitor their own LAN.
+   endpoints are always blocked; RFC1918/loopback targets are allowed because
+   self-hosters often monitor their own LAN.
 5. A final 2xx/3xx is **UP**. A transport error or non-2xx is **DOWN** for that
    cycle, but a monitor only flips to `DOWN` after **2 consecutive failed
    cycles**. A single blip does not open an incident.
@@ -224,11 +222,11 @@ worker and probe liveness files, which are container-local.
 | PostgreSQL only | One dependency, easy backups, enough for a small instance |
 | No Redis | Doctrine Messenger + Symfony Scheduler cover the background work |
 | No raw uptime checks | Buckets keep the DB small and make 24 h / 30 d charts cheap |
-| No full APM/log platform | Bugbeat stays an error tracker + uptime monitor; that is the product |
+| No full APM/log platform | Bugbeat stays an error tracker + uptime monitor |
 | Twig + HTMX, server SVG | No frontend build step, no chart dependency, small attack surface |
 | FrankenPHP classic (no Octane) | No cross-request state leaks; enough for a dashboard |
 | Synchronous event ingest | Simple, predictable; notifications are the only async path |
-| Single tenant | The OSS instance is one host/one team; multi-tenancy is a different product |
+| Single tenant | The intended deployment is one host/one team; multi-tenancy is a different product |
 | UTC everywhere | Dashboard, DB, and logs agree; no timezone drift |
 
 ## 10. Code map

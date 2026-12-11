@@ -12,7 +12,7 @@ Dark-only dashboard for self-hosted error tracking and uptime. Custom CSS in
 
 ## Visual direction
 
-The palette is deliberately restrained: teal accent, slate surfaces, KPI tiles and
+The palette is restrained: teal accent, slate surfaces, KPI tiles and
 dense tables. Bugbeat only ships the error-tracking and uptime features documented
 in the README; APM, audits and billing are out of scope.
 

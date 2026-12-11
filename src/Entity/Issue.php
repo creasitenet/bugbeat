@@ -15,6 +15,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Index(name: 'idx_issues_project_last_seen', columns: ['project_id', 'last_seen_at'])]
 #[ORM\Index(name: 'idx_issues_project_status', columns: ['project_id', 'status'])]
 #[ORM\Index(name: 'idx_issues_last_seen_at', columns: ['last_seen_at'])]
+#[ORM\Index(name: 'idx_issues_merged_into', columns: ['merged_into_id'])]
 class Issue
 {
     public const STATUS_UNRESOLVED = 'unresolved';

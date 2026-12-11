@@ -19,7 +19,7 @@ the Bugbeat database:
 - route notifications through an existing alerting pipeline;
 - attach Bugbeat issues to an external incident or support workflow.
 
-The payload is intentionally small and stable. Consumers should ignore unknown
+The payload is small and stable. Consumers should ignore unknown
 fields so additive changes remain backward compatible.
 
 ## Configuration

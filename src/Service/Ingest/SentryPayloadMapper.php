@@ -234,7 +234,7 @@ final class SentryPayloadMapper
 
     /**
      * Drop build/query noise so a redeploy does not create a new issue just
-     * because a bundle hash changed. Line numbers are deliberately excluded.
+     * because a bundle hash changed. Line numbers are excluded.
      */
     private static function normalizeFile(string $file): string
     {

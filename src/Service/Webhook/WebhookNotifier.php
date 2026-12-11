@@ -14,7 +14,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * Generic outbound webhook for issue and uptime transitions. The payload is
- * intentionally small and stable so external consumers can ingest it without
+ * small and stable so external consumers can ingest it without
  * knowing Bugbeat's database schema.
  */
 final class WebhookNotifier

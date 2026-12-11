@@ -2,35 +2,19 @@
 
 ![Bugbeat overview dashboard](docs/screenshots/overview.png)
 
-**Lightweight, self-hosted error tracking and HTTP uptime monitoring.**
-Sentry-compatible ingest, a Twig dashboard, and Telegram alerts for errors and
-HTTP checks. One Docker Compose stack: **PostgreSQL 16** plus the app on
-FrankenPHP. No Redis, ClickHouse, Kafka, or managed dependency.
+**Self-hosted error tracking with basic HTTP uptime.**
+Bugbeat accepts Sentry SDK envelopes, groups events into issues, stores the
+debug context Sentry sends, and sends Telegram or webhook alerts. One Docker
+Compose stack: PostgreSQL 16 plus the app on FrankenPHP.
 
-Bugbeat is built for a small, legible deployment: ~1.5 GB RAM, one host, one
-team. It is deliberately **not** an APM, a log platform, or a multi-tenant
-observability suite.
+It is built for one host and one team. The scope is errors, issues, stacktraces,
+basic uptime checks and alerts. It is not an APM, a log platform, or a
+multi-tenant observability suite.
 
-**In scope:** Sentry SDK errors/events, issue grouping, stacktraces, Telegram
-on first occurrence, HTTP uptime monitors (status, latency, incidents), Twig UI.
-**Out of scope by design:** OpenTelemetry, APM/traces, log management, audit,
-multi-tenancy, billing, managed hosting.
-**UI language:** English only — no translation layer.
-
-**Status:** early-stage, single-maintainer project. No hosted service. The scope
-above is the contract; issues and PRs that widen it are out of scope.
+**Status:** early-stage, maintained by one person. Issues and PRs are welcome
+when they fit the scope.
 
 Screens: [overview](docs/screenshots/overview.png) · [issues](docs/screenshots/issues.png) · [monitors](docs/screenshots/monitors.png) · [monitor detail](docs/screenshots/monitor-detail.png).
-
-## Why another error tracker?
-
-Self-hosted Sentry is powerful but heavy: 16 GB+ RAM, dozens of containers,
-Kafka, ClickHouse and a monthly upgrade path. Bugbeat makes the opposite trade:
-a small Symfony/PostgreSQL application you can read end-to-end, run on a modest
-VPS, and extend without a platform team.
-
-If you need traces, log search, audit, multi-tenant RBAC, or managed operations,
-Bugbeat is not the right tool. That narrowness is intentional.
 
 ## Documentation
 
@@ -142,15 +126,28 @@ default `6` drops `info`/`debug`/`trace`. Lower it to keep those levels; the
 Issues filter and each project's alert threshold then expose the same values.
 `log` is stored in the `info` bucket.
 
+## Issues
+
+Resolved issues reopen when a new event arrives. Enable **Alert when a resolved
+issue comes back** in the project's alert settings to also send an alert on that
+transition.
+
+When an issue is resolved with a release, events from that release or older are
+ignored; only newer releases can reopen it. **Resolve in next release** keeps
+the issue quiet during the rollout and resolves it when a newer release arrives.
+
+Issues can be muted for 1 hour, 24 hours, 7 days or 30 days. Muted issues stay
+visible but stop sending new/regression/threshold alerts.
+
+Duplicate issues can be merged from the issue sidebar. Merged issues are hidden
+from the default list (filter **Merged** to find them) and can be unmerged;
+their occurrences move back to their original issue.
+
 ## Optional: Telegram alerts
 
 Set `BUGBEAT_TELEGRAM_BOT_TOKEN` and `BUGBEAT_TELEGRAM_CHAT_ID` in `.env`, restart. One message per **new** issue (not per repeat). Test from **Settings → Send test message**.
 
 Each project and each monitor can override the destination chat ID while reusing the same bot token. Add the bot to the target group/channel first; a single bot can message several chats, but Bugbeat sends each alert to exactly one destination (override or global fallback).
-
-Resolved issues reopen automatically when a new event arrives. Enable **Alert when a resolved issue comes back** in the project's alert settings to also send an alert on that transition (disabled by default). When an issue is resolved with a release, events from that release or older are ignored; only newer releases can reopen it. **Resolve in next release** stays quiet during the rollout and auto-resolves when a newer release arrives.
-
-Duplicate issues can be merged from the issue sidebar. Merged issues are hidden from the default list (filter **Merged** to find them) and can be unmerged; their occurrences move back to their original issue.
 
 The same credentials power uptime alerts: `[uptime] DOWN` and `[uptime] RECOVERED` are sent on status transitions only. Per-monitor alert toggles and chat ID overrides live in **Edit monitor → Alerts**.
 
@@ -324,6 +321,7 @@ Symfony layout: `Controller/`, `Service/<feature>/`, `Repository/`, `Entity/`. S
 |-------------|---------------------------|
 | **Docker / PostgreSQL** | Doctrine migrations on container start (`doctrine:migrations:migrate`) |
 | **PHPUnit** | Doctrine `SchemaTool` from `src/Entity/` (file-backed SQLite — migrations are not run) |
+| **CI** | Migrations from an empty PostgreSQL database, then `doctrine:schema:validate` |
 
 When you change an entity, update the entity **and** the initial migration (or add a new migration) before shipping. `doctrine:schema:validate` against Postgres catches drift.
 

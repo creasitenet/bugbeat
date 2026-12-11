@@ -7,7 +7,7 @@ namespace App\Probe;
 /**
  * Always-block list for cloud metadata endpoints.
  *
- * This OSS instance deliberately allows RFC1918 and loopback targets so people
+ * Bugbeat allows RFC1918 and loopback targets so people
  * can monitor their own LAN (see SECURITY.md). Metadata endpoints are different:
  * they are never a legitimate monitor target, and they are the classic SSRF
  * pivot to instance credentials. They stay blocked even when private networks

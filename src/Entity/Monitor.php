@@ -45,19 +45,19 @@ final class Monitor
     #[ORM\Column(name: 'is_enabled')]
     private bool $enabled = true;
 
-    #[ORM\Column(name: 'telegram_enabled')]
+    #[ORM\Column(name: 'telegram_enabled', options: ['default' => true])]
     private bool $telegramEnabled = true;
 
     #[ORM\Column(name: 'telegram_chat_id', length: 64, nullable: true)]
     private ?string $telegramChatId = null;
 
-    #[ORM\Column(name: 'alert_on_down')]
+    #[ORM\Column(name: 'alert_on_down', options: ['default' => true])]
     private bool $alertOnDown = true;
 
-    #[ORM\Column(name: 'alert_on_recovered')]
+    #[ORM\Column(name: 'alert_on_recovered', options: ['default' => true])]
     private bool $alertOnRecovered = true;
 
-    #[ORM\Column(name: 'webhook_enabled')]
+    #[ORM\Column(name: 'webhook_enabled', options: ['default' => false])]
     private bool $webhookEnabled = false;
 
     #[ORM\Column(name: 'webhook_url', length: 2048, nullable: true)]
