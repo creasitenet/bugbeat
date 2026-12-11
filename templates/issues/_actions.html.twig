@@ -3,6 +3,15 @@
     {% if flash is defined %}
         <p class="flash flash-{{ flash[0] }}">{{ flash[1] }}</p>
     {% endif %}
+    {% if issue.status == 'merged' %}
+        <form method="post" action="{{ path('issues_unmerge', {id: issue.id}) }}"
+              data-confirm="Unmerge this issue? Its occurrences will move back to a separate issue."
+              data-confirm-title="Unmerge issue"
+              data-confirm-ok="Unmerge">
+            {{ csrf.input('issue_action') }}
+            <button type="submit" class="btn">Unmerge</button>
+        </form>
+    {% else %}
     {% if issue.muted_until %}
         <form method="post" action="{{ path('issues_unmute', {id: issue.id}) }}">
             {{ csrf.input('issue_action') }}
@@ -50,5 +59,6 @@
             {{ csrf.input('issue_action') }}
             <button type="submit" class="btn">Reopen</button>
         </form>
+    {% endif %}
     {% endif %}
 </div>

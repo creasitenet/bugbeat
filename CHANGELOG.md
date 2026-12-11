@@ -60,6 +60,8 @@ only alert channel.
   issues only reopen when a newer release regresses.
 - Tag search on the Issues page (`tag:key=value` via the Tag filter) using the
   latest event tags, plus a compact 28-day occurrence sparkline on issue detail.
+- Merge/unmerge issues: occurrences move to the target issue, merged sources stay
+  recoverable, and new events for a merged fingerprint follow the target.
 - Issue list filters on `since` / `until` (inclusive), per-row Resolve/Reopen
   actions returning to the filtered list.
 - Post-login **Overview** (`/dashboard`): counts, recent issues, monitors down; README screenshots updated.

@@ -149,6 +149,8 @@ Each project and each monitor can override the destination chat ID while reusing
 
 Resolved issues reopen automatically when a new event arrives. Enable **Alert when a resolved issue comes back** in the project's alert settings to also send an alert on that transition (disabled by default). When an issue is resolved with a release, events from that release or older are ignored; only newer releases can reopen it. **Resolve in next release** stays quiet during the rollout and auto-resolves when a newer release arrives.
 
+Duplicate issues can be merged from the issue sidebar. Merged issues are hidden from the default list (filter **Merged** to find them) and can be unmerged; their occurrences move back to their original issue.
+
 The same credentials power uptime alerts: `[uptime] DOWN` and `[uptime] RECOVERED` are sent on status transitions only. Per-monitor alert toggles and chat ID overrides live in **Edit monitor → Alerts**.
 
 Projects and monitors can also send a generic JSON webhook alongside Telegram. Configure the URL in the project/monitor alert settings; set an optional signing secret to receive `X-Bugbeat-Signature: sha256=…`. Events are `issue.new`, `issue.regression`, `issue.threshold`, `monitor.down` and `monitor.recovered`. This is the intended bridge for Logswire or any other consumer.

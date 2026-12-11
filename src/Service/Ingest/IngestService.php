@@ -243,6 +243,9 @@ final class IngestService
             'fingerprint' => $fingerprint,
         ]);
         if ($existing instanceof Issue) {
+            if ($existing->getStatus() === Issue::STATUS_MERGED && $existing->getMergedInto() instanceof Issue) {
+                $existing = $existing->getMergedInto();
+            }
             $issuesByFingerprint[$fingerprint] = $existing;
             $reopened = false;
             $status = $existing->getStatus();

@@ -47,6 +47,7 @@
             <option value="unresolved" {% if filters.status == 'unresolved' %}selected{% endif %}>Unresolved</option>
             <option value="resolved_next" {% if filters.status == 'resolved_next' %}selected{% endif %}>Resolved in next release</option>
             <option value="muted"      {% if filters.status == 'muted' %}selected{% endif %}>Muted</option>
+            <option value="merged"     {% if filters.status == 'merged' %}selected{% endif %}>Merged</option>
             <option value="resolved"   {% if filters.status == 'resolved' %}selected{% endif %}>Resolved</option>
         </select>
         <details class="filters-more" {% if advanced_count > 0 %}open{% endif %}>

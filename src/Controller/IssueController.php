@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Issue;
 use App\Service\Issue\IssueFilters;
 use App\Service\Issue\IssueService;
 use App\Service\Project\ProjectService;
@@ -104,6 +105,9 @@ final class IssueController extends AbstractController
         return $this->render('issues/detail.html.twig', [
             'title' => ($issue->getTitle() ?: 'Issue').' — Bugbeat',
             'issue' => $this->issues->serializeDetail($issue),
+            'merge_candidates' => $issue->getStatus() === Issue::STATUS_MERGED
+                ? []
+                : $this->issues->mergeCandidates($issue),
         ]);
     }
 
@@ -156,6 +160,32 @@ final class IssueController extends AbstractController
         $issue = $this->issues->get($this->uuidOr404($id));
         $this->issues->unmute($issue);
         $this->addFlash('success', 'Issue unmuted.');
+
+        return $this->redirectToRoute('issues_get', ['id' => $id]);
+    }
+
+    #[Route('/{id}/merge', name: 'issues_merge', methods: ['POST'])]
+    public function merge(string $id, Request $request): Response
+    {
+        $this->guardCsrf($request, self::CSRF_TOKEN);
+
+        $source = $this->issues->get($this->uuidOr404($id));
+        $targetId = $request->request->getString('target_id');
+        $target = $this->issues->get($this->uuidOr404($targetId));
+        $this->issues->merge($source, $target);
+        $this->addFlash('success', 'Issue merged.');
+
+        return $this->redirectToRoute('issues_get', ['id' => $target->getId()]);
+    }
+
+    #[Route('/{id}/unmerge', name: 'issues_unmerge', methods: ['POST'])]
+    public function unmerge(string $id, Request $request): Response
+    {
+        $this->guardCsrf($request, self::CSRF_TOKEN);
+
+        $issue = $this->issues->get($this->uuidOr404($id));
+        $this->issues->unmerge($issue);
+        $this->addFlash('success', 'Issue unmerged.');
 
         return $this->redirectToRoute('issues_get', ['id' => $id]);
     }

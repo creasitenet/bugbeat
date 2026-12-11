@@ -20,6 +20,7 @@ class Issue
     public const STATUS_UNRESOLVED = 'unresolved';
     public const STATUS_RESOLVED = 'resolved';
     public const STATUS_RESOLVED_NEXT = 'resolved_next';
+    public const STATUS_MERGED = 'merged';
 
     #[ORM\Id]
     #[ORM\Column(type: 'guid', unique: true)]
@@ -61,6 +62,10 @@ class Issue
 
     #[ORM\Column(name: 'tags_search', type: Types::TEXT, nullable: true)]
     private ?string $tagsSearch = null;
+
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(name: 'merged_into_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Issue $mergedInto = null;
 
     #[ORM\Column]
     private \DateTimeImmutable $firstSeenAt;
@@ -255,9 +260,28 @@ class Issue
         return $this;
     }
 
+    public function getMergedInto(): ?Issue
+    {
+        return $this->mergedInto;
+    }
+
+    public function setMergedInto(?Issue $mergedInto): self
+    {
+        $this->mergedInto = $mergedInto;
+
+        return $this;
+    }
+
     public function getFirstSeenAt(): \DateTimeImmutable
     {
         return $this->firstSeenAt;
+    }
+
+    public function setFirstSeenAt(\DateTimeImmutable $firstSeenAt): self
+    {
+        $this->firstSeenAt = $firstSeenAt;
+
+        return $this;
     }
 
     public function getLastSeenAt(): \DateTimeImmutable

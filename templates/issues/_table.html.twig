@@ -63,6 +63,8 @@
                             <span class="issue-status is-pending" title="Will resolve after release {{ item.resolution_release ?? 'current' }}">Next release</span>
                         {% elseif item.status == 'resolved' %}
                             <span class="issue-status is-resolved">Resolved</span>
+                        {% elseif item.status == 'merged' %}
+                            <span class="issue-status is-merged">Merged</span>
                         {% else %}
                             <span class="issue-status">Unresolved</span>
                         {% endif %}

@@ -154,6 +154,132 @@ final class IssueService
         return $issue;
     }
 
+    /**
+     * @return list<array{id: string, title: string, status: string, status_label: string, count: int}>
+     */
+    public function mergeCandidates(Issue $issue): array
+    {
+        $out = [];
+        foreach ($this->issues->findMergeCandidates($issue) as $candidate) {
+            $out[] = [
+                'id' => $candidate->getId(),
+                'title' => $candidate->getTitle() !== '' ? $candidate->getTitle() : $candidate->getFingerprint(),
+                'status' => $candidate->getStatus(),
+                'status_label' => self::statusLabel($candidate->getStatus()),
+                'count' => $candidate->getCount(),
+            ];
+        }
+
+        return $out;
+    }
+
+    public function merge(Issue $source, Issue $target): Issue
+    {
+        if ($source->getId() === $target->getId()) {
+            throw new BadRequestHttpException('Cannot merge an issue into itself.');
+        }
+        if ($source->getProject()?->getId() !== $target->getProject()?->getId()) {
+            throw new BadRequestHttpException('Issues must belong to the same project.');
+        }
+        if ($source->getStatus() === Issue::STATUS_MERGED || $target->getStatus() === Issue::STATUS_MERGED) {
+            throw new BadRequestHttpException('Merged issues cannot be used as a merge source or target.');
+        }
+
+        $this->em->createQueryBuilder()
+            ->update(Event::class, 'e')
+            ->set('e.issue', ':target')
+            ->set('e.mergedFrom', ':source')
+            ->andWhere('e.issue = :source')
+            ->setParameter('target', $target)
+            ->setParameter('source', $source)
+            ->getQuery()
+            ->execute();
+
+        $target
+            ->setCount($target->getCount() + $source->getCount())
+            ->setLevel(max($target->getLevel(), $source->getLevel()));
+        if ($source->getFirstSeenAt() < $target->getFirstSeenAt()) {
+            $target->setFirstSeenAt($source->getFirstSeenAt());
+        }
+        if ($source->getLastSeenAt() > $target->getLastSeenAt()) {
+            $target->setLastSeenAt($source->getLastSeenAt());
+        }
+
+        $source
+            ->setStatus(Issue::STATUS_MERGED)
+            ->setMergedInto($target)
+            ->setCount(0)
+            ->setResolutionRelease(null);
+
+        $this->em->flush();
+
+        return $target;
+    }
+
+    public function unmerge(Issue $issue): Issue
+    {
+        $target = $issue->getMergedInto();
+        if ($issue->getStatus() !== Issue::STATUS_MERGED || $target === null) {
+            throw new BadRequestHttpException('This issue is not merged.');
+        }
+
+        $this->em->createQueryBuilder()
+            ->update(Event::class, 'e')
+            ->set('e.issue', ':source')
+            ->set('e.mergedFrom', 'NULL')
+            ->andWhere('e.issue = :target')
+            ->andWhere('e.mergedFrom = :source')
+            ->setParameter('source', $issue)
+            ->setParameter('target', $target)
+            ->getQuery()
+            ->execute();
+
+        $issue
+            ->setStatus(Issue::STATUS_UNRESOLVED)
+            ->setMergedInto(null)
+            ->setResolutionRelease(null);
+
+        $this->recomputeAggregates($issue);
+        $this->recomputeAggregates($target);
+        $this->em->flush();
+
+        return $issue;
+    }
+
+    private function recomputeAggregates(Issue $issue): void
+    {
+        $row = $this->em->createQueryBuilder()
+            ->select('COUNT(e.id) AS total', 'MIN(e.receivedAt) AS firstSeen', 'MAX(e.receivedAt) AS lastSeen', 'MAX(e.level) AS maxLevel')
+            ->from(Event::class, 'e')
+            ->andWhere('e.issue = :issue')
+            ->setParameter('issue', $issue)
+            ->getQuery()
+            ->getArrayResult()[0] ?? [];
+
+        $issue->setCount((int) ($row['total'] ?? 0));
+        $first = $row['firstSeen'] ?? null;
+        if ($first instanceof \DateTimeInterface) {
+            $issue->setFirstSeenAt(\DateTimeImmutable::createFromInterface($first));
+        }
+        $last = $row['lastSeen'] ?? null;
+        if ($last instanceof \DateTimeInterface) {
+            $issue->setLastSeenAt(\DateTimeImmutable::createFromInterface($last));
+        }
+        if (isset($row['maxLevel'])) {
+            $issue->setLevel((int) $row['maxLevel']);
+        }
+    }
+
+    private static function statusLabel(string $status): string
+    {
+        return match ($status) {
+            Issue::STATUS_RESOLVED_NEXT => 'Resolved in next release',
+            Issue::STATUS_RESOLVED => 'Resolved',
+            Issue::STATUS_MERGED => 'Merged',
+            default => 'Unresolved',
+        };
+    }
+
     /** @return list<\App\Entity\Event> */
     public function recentEvents(Issue $issue, int $limit = 20): array
     {
@@ -169,12 +295,10 @@ final class IssueService
             'id' => $issue->getId(),
             'title' => $issue->getTitle(),
             'status' => $issue->getStatus(),
-            'status_label' => match ($issue->getStatus()) {
-                Issue::STATUS_RESOLVED_NEXT => 'Resolved in next release',
-                Issue::STATUS_RESOLVED => 'Resolved',
-                default => 'Unresolved',
-            },
+            'status_label' => self::statusLabel($issue->getStatus()),
             'resolution_release' => $issue->getResolutionRelease(),
+            'muted_until' => $issue->getMutedUntil()?->format(\DateTimeInterface::ATOM),
+            'is_muted' => $issue->isMuted(),
             'level' => $issue->getLevel(),
             'level_label' => IssueLevel::label($issue->getLevel()),
             'count' => $issue->getCount(),
@@ -182,8 +306,6 @@ final class IssueService
             'fingerprint' => $issue->getFingerprint(),
             'first_seen_at' => $issue->getFirstSeenAt()->format(\DateTimeInterface::ATOM),
             'last_seen_at' => $issue->getLastSeenAt()->format(\DateTimeInterface::ATOM),
-            'muted_until' => $issue->getMutedUntil()?->format(\DateTimeInterface::ATOM),
-            'is_muted' => $issue->isMuted(),
             'project' => $project ? [
                 'id' => $project->getId(),
                 'name' => $project->getName(),
@@ -209,6 +331,11 @@ final class IssueService
             'exception_value' => $latest?->getExceptionValue(),
             'message' => $latest?->getMessage(),
             'exceptions' => $this->stacktraces->exceptions($payload),
+            'merged_into' => $issue->getMergedInto() !== null ? [
+                'id' => $issue->getMergedInto()->getId(),
+                'title' => $issue->getMergedInto()->getTitle(),
+                'status_label' => self::statusLabel($issue->getMergedInto()->getStatus()),
+            ] : null,
             'platform' => $latest?->getPlatform(),
             'environment' => $latest?->getEnvironment(),
             'release' => $latest?->getReleaseTag(),

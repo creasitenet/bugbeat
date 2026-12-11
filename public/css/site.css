@@ -937,6 +937,9 @@ textarea.input:focus {
 .issue-status.is-pending {
   color: var(--accent-deep);
 }
+.issue-status.is-merged {
+  color: var(--muted-2);
+}
 .issue-mute-form {
   display: inline-block;
   margin: 0;

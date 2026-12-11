@@ -29,6 +29,10 @@ class Event
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Issue $issue = null;
 
+    #[ORM\ManyToOne(targetEntity: Issue::class)]
+    #[ORM\JoinColumn(name: 'merged_from_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Issue $mergedFrom = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $receivedAt;
 
@@ -129,6 +133,18 @@ class Event
     public function setIssue(?Issue $issue): self
     {
         $this->issue = $issue;
+
+        return $this;
+    }
+
+    public function getMergedFrom(): ?Issue
+    {
+        return $this->mergedFrom;
+    }
+
+    public function setMergedFrom(?Issue $mergedFrom): self
+    {
+        $this->mergedFrom = $mergedFrom;
 
         return $this;
     }

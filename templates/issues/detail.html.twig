@@ -1,5 +1,6 @@
 {% extends 'base.html.twig' %}
 {% import 'macros/empty_state.html.twig' as empty %}
+{% import 'macros/csrf.html.twig' as csrf %}
 
 {% block title %}{{ title }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
@@ -22,6 +23,9 @@
                 {% endif %}
                 {% if issue.status == 'resolved_next' %}
                     <span class="badge pending" title="Will resolve automatically when a release after {{ issue.release ?: 'the current one' }} arrives">resolved in next release</span>
+                {% endif %}
+                {% if issue.status == 'merged' and issue.merged_into %}
+                    <span class="badge">merged into <a href="{{ path('issues_get', {id: issue.merged_into.id}) }}">{{ issue.merged_into.title }}</a></span>
                 {% endif %}
                 {% if issue.stack_diverged %}
                     <span class="badge down" title="Latest stacktrace differs from the first occurrence">Stack changed</span>
@@ -128,6 +132,9 @@
                 <h2>Context</h2>
                 <dl class="issue-context-dl">
                     <div><dt>Status</dt><dd>{{ issue.status_label }}</dd></div>
+                    {% if issue.merged_into %}
+                        <div><dt>Merged into</dt><dd><a href="{{ path('issues_get', {id: issue.merged_into.id}) }}">{{ issue.merged_into.title }}</a></dd></div>
+                    {% endif %}
                     {% if issue.resolution_release %}
                         <div><dt>Resolution</dt><dd>release <code>{{ issue.resolution_release }}</code></dd></div>
                     {% endif %}
@@ -196,6 +203,34 @@
                         {% endfor %}
                     </ul>
                 </div>
+            {% endif %}
+
+            {% if issue.status != 'merged' and merge_candidates|length > 0 %}
+                <details class="issue-panel issue-panel--collapsible">
+                    <summary>
+                        <span>Merge duplicate</span>
+                        <span class="panel-count">({{ merge_candidates|length }})</span>
+                    </summary>
+                    <form method="post"
+                          action="{{ path('issues_merge', {id: issue.id}) }}"
+                          class="form"
+                          data-confirm="Merge this issue into the selected issue? Its occurrences will be moved."
+                          data-confirm-title="Merge issue"
+                          data-confirm-ok="Merge">
+                        {{ csrf.input('issue_action') }}
+                        <label class="field">
+                            <span class="field-label">Merge into</span>
+                            <select name="target_id" class="filter-select" required>
+                                {% for candidate in merge_candidates %}
+                                    <option value="{{ candidate.id }}">{{ candidate.title }} — {{ candidate.status_label }} ({{ candidate.count }})</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-danger">Merge into selected issue</button>
+                        </div>
+                    </form>
+                </details>
             {% endif %}
 
             <details class="issue-panel issue-panel--collapsible">

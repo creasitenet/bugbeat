@@ -273,6 +273,75 @@ final class IssueDetailTest extends WebTestCase
         self::assertSame('1.2.3', $reloaded->getResolutionRelease());
     }
 
+    public function testMergeAndUnmergeIssues(): void
+    {
+        $client = static::createClient();
+        $this->login($client);
+
+        $project = $this->createProject('merge-'.bin2hex(random_bytes(4)));
+        $this->postEnvelope($client, $project, [
+            'level' => 'error',
+            'message' => 'merge source',
+            'exception' => ['values' => [['type' => 'MergeSourceError', 'value' => 'source']]],
+        ]);
+        $this->postEnvelope($client, $project, [
+            'level' => 'error',
+            'message' => 'merge target',
+            'exception' => ['values' => [['type' => 'MergeTargetError', 'value' => 'target']]],
+        ]);
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        /** @var list<\App\Entity\Issue> $issues */
+        $issues = $em->getRepository(\App\Entity\Issue::class)->findBy(['project' => $project]);
+        self::assertCount(2, $issues);
+
+        $source = $issues[0];
+        $target = $issues[1];
+
+        $crawler = $client->request('GET', '/issues/'.$source->getId());
+        $token = (string) $crawler->filter('form[action$="/merge"] input[name="_csrf_token"]')->attr('value');
+        $client->request('POST', '/issues/'.$source->getId().'/merge', [
+            '_csrf_token' => $token,
+            'target_id' => $target->getId(),
+        ]);
+        self::assertResponseRedirects('/issues/'.$target->getId());
+
+        $sourceId = $source->getId();
+        $targetId = $target->getId();
+        $em->clear();
+        $merged = $em->find(\App\Entity\Issue::class, $sourceId);
+        $kept = $em->find(\App\Entity\Issue::class, $targetId);
+        self::assertNotNull($merged);
+        self::assertNotNull($kept);
+        self::assertSame(\App\Entity\Issue::STATUS_MERGED, $merged->getStatus());
+        self::assertSame($kept->getId(), $merged->getMergedInto()?->getId());
+        self::assertSame(2, $kept->getCount());
+        self::assertSame(2, $em->getRepository(\App\Entity\Event::class)->count(['issue' => $kept]));
+
+        $client->request('GET', '/issues');
+        self::assertStringNotContainsString('MergeSourceError: source', (string) $client->getResponse()->getContent());
+        $client->request('GET', '/issues?status=merged');
+        self::assertStringContainsString('MergeSourceError: source', (string) $client->getResponse()->getContent());
+
+        $crawler = $client->request('GET', '/issues/'.$sourceId);
+        self::assertStringContainsString('Unmerge', (string) $client->getResponse()->getContent());
+        $token = (string) $crawler->filter('form[action$="/unmerge"] input[name="_csrf_token"]')->attr('value');
+        $client->request('POST', '/issues/'.$sourceId.'/unmerge', ['_csrf_token' => $token]);
+        self::assertResponseRedirects('/issues/'.$sourceId);
+
+        $em->clear();
+        $unmerged = $em->find(\App\Entity\Issue::class, $sourceId);
+        $kept = $em->find(\App\Entity\Issue::class, $targetId);
+        self::assertNotNull($unmerged);
+        self::assertNotNull($kept);
+        self::assertSame(\App\Entity\Issue::STATUS_UNRESOLVED, $unmerged->getStatus());
+        self::assertNull($unmerged->getMergedInto());
+        self::assertSame(1, $unmerged->getCount());
+        self::assertSame(1, $kept->getCount());
+        self::assertSame(1, $em->getRepository(\App\Entity\Event::class)->count(['issue' => $unmerged]));
+        self::assertSame(1, $em->getRepository(\App\Entity\Event::class)->count(['issue' => $kept]));
+    }
+
     private function login(\Symfony\Bundle\FrameworkBundle\KernelBrowser $client): void
     {
         $em = $client->getContainer()->get(EntityManagerInterface::class);

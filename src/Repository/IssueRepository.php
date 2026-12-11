@@ -106,6 +106,9 @@ final class IssueRepository extends ServiceEntityRepository
                 ->setParameter('mutedNow', new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
         } elseif ($status !== null && $status !== '') {
             $qb->andWhere('i.status = :status')->setParameter('status', $status);
+        } else {
+            $qb->andWhere('i.status != :mergedStatus')
+                ->setParameter('mergedStatus', Issue::STATUS_MERGED);
         }
         if ($projectId !== null) {
             $qb->andWhere('i.project = :projectId')->setParameter('projectId', $projectId->toRfc4122());
@@ -175,6 +178,27 @@ final class IssueRepository extends ServiceEntityRepository
     public function findOneById(Uuid $id): ?Issue
     {
         return $this->findOneBy(['id' => $id->toRfc4122()]);
+    }
+
+    /** @return list<Issue> */
+    public function findMergeCandidates(Issue $issue, int $limit = 100): array
+    {
+        $project = $issue->getProject();
+        if ($project === null) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('i')
+            ->andWhere('i.project = :project')
+            ->andWhere('i.id != :id')
+            ->andWhere('i.status != :merged')
+            ->setParameter('project', $project)
+            ->setParameter('id', $issue->getId())
+            ->setParameter('merged', Issue::STATUS_MERGED)
+            ->orderBy('i.lastSeenAt', 'DESC')
+            ->setMaxResults(max(1, min(100, $limit)))
+            ->getQuery()
+            ->getResult();
     }
 
     /**
