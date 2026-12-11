@@ -45,6 +45,7 @@ final class IssueController extends AbstractController
             until: $filters->until,
             environment: $filters->environment,
             release: $filters->release,
+            tag: $filters->tag,
         );
         $pageCount = max(1, (int) ceil($total / self::PER_PAGE));
         if ($page > $pageCount) {
@@ -63,6 +64,7 @@ final class IssueController extends AbstractController
             offset: $offset,
             environment: $filters->environment,
             release: $filters->release,
+            tag: $filters->tag,
             sort: $filters->sort,
             sortDir: $filters->sortDir,
         );

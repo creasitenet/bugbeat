@@ -16,6 +16,7 @@
 {% if filters.severity|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
 {% if filters.environment|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
 {% if filters.release|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
+{% if filters.tag|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
 {% if filters.since|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
 {% if filters.until|default('') %}{% set advanced_count = advanced_count + 1 %}{% endif %}
 
@@ -68,6 +69,9 @@
                        {{ issues_hx_attrs|raw }}
                        hx-trigger="input changed delay:500ms">
                 <input type="text" name="release" value="{{ filters.release ?? '' }}" placeholder="Release" class="filter-input" autocomplete="off" aria-label="Release"
+                       {{ issues_hx_attrs|raw }}
+                       hx-trigger="input changed delay:500ms">
+                <input type="text" name="tag" value="{{ filters.tag ?? '' }}" placeholder="Tag key=value" class="filter-input" autocomplete="off" aria-label="Tag"
                        {{ issues_hx_attrs|raw }}
                        hx-trigger="input changed delay:500ms">
                 <input type="date" name="since" value="{{ filters.since is defined and filters.since ? filters.since|slice(0, 10) : '' }}"

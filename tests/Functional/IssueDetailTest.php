@@ -134,6 +134,7 @@ final class IssueDetailTest extends WebTestCase
         self::assertStringContainsString('throw new CheckoutError();', $crawler->filter('.stack-context')->text());
         self::assertGreaterThan(0, $crawler->filter('.stack-vars')->count());
         self::assertStringContainsString('amount', $crawler->filter('.stack-vars')->text());
+        self::assertGreaterThan(0, $crawler->filter('.issue-sparkline')->count());
 
         self::assertGreaterThan(0, $crawler->filter('.event-breadcrumb')->count());
         self::assertStringContainsString('POST /checkout/pay', $crawler->filter('.event-breadcrumbs')->text());

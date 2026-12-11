@@ -27,6 +27,18 @@
                     <span class="badge down" title="Latest stacktrace differs from the first occurrence">Stack changed</span>
                 {% endif %}
             </p>
+            {% if issue.sparkline|length > 0 %}
+                <div class="issue-sparkline" role="img" aria-label="Occurrences per day over the last 28 days">
+                    <span class="issue-sparkline-label">28-day trend</span>
+                    <span class="issue-sparkline-bars">
+                        {% for point in issue.sparkline %}
+                            <span class="issue-sparkline-bar"
+                                  style="height: {{ point.height }}%"
+                                  title="{{ point.date }}: {{ point.count }} occurrence{{ point.count == 1 ? '' : 's' }}"></span>
+                        {% endfor %}
+                    </span>
+                </div>
+            {% endif %}
         </div>
         {% include 'issues/_actions.html.twig' %}
     </header>

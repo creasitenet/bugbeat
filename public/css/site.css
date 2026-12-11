@@ -1056,6 +1056,31 @@ textarea.input:focus {
 .issue-culprit {
   font-size: 0.85em;
 }
+.issue-sparkline {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.issue-sparkline-label {
+  white-space: nowrap;
+}
+.issue-sparkline-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 1.5rem;
+  width: 11rem;
+}
+.issue-sparkline-bar {
+  flex: 1 1 0;
+  min-height: 1px;
+  background: var(--accent-deep);
+  border-radius: 1px 1px 0 0;
+  opacity: 0.75;
+}
 
 .issue-detail-grid {
   display: grid;

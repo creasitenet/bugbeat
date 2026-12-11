@@ -28,6 +28,7 @@ final class IssueRepository extends ServiceEntityRepository
         ?\DateTimeImmutable $until = null,
         ?string $environment = null,
         ?string $release = null,
+        ?string $tag = null,
     ): int {
         $qb = $this->createQueryBuilder('i')
             ->select('COUNT(i.id)');
@@ -41,6 +42,7 @@ final class IssueRepository extends ServiceEntityRepository
             $until,
             $environment,
             $release,
+            $tag,
         );
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -62,6 +64,7 @@ final class IssueRepository extends ServiceEntityRepository
         int $offset = 0,
         ?string $sort = null,
         string $sortDir = 'desc',
+        ?string $tag = null,
     ): array {
         $qb = $this->createQueryBuilder('i')
             ->setMaxResults(max(1, min(100, $limit)))
@@ -76,6 +79,7 @@ final class IssueRepository extends ServiceEntityRepository
             $until,
             $environment,
             $release,
+            $tag,
         );
         $this->applySort($qb, $sort, $sortDir);
 
@@ -95,6 +99,7 @@ final class IssueRepository extends ServiceEntityRepository
         ?\DateTimeImmutable $until,
         ?string $environment,
         ?string $release,
+        ?string $tag,
     ): void {
         if ($status === 'muted') {
             $qb->andWhere('i.mutedUntil > :mutedNow')
@@ -125,6 +130,12 @@ final class IssueRepository extends ServiceEntityRepository
         if ($release !== null && trim($release) !== '') {
             $qb->andWhere('LOWER(COALESCE(i.lastRelease, \'\')) = :releaseTag')
                 ->setParameter('releaseTag', mb_strtolower(trim($release)));
+        }
+        if ($tag !== null && trim($tag) !== '') {
+            $needle = mb_strtolower(trim($tag));
+            $needle = str_contains($needle, '=') ? "\n".$needle."\n" : "\n".$needle."=";
+            $qb->andWhere('LOWER(COALESCE(i.tagsSearch, \'\')) LIKE :tag')
+                ->setParameter('tag', '%'.$needle.'%');
         }
     }
 

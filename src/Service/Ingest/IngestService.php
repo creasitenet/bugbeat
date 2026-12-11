@@ -206,6 +206,7 @@ final class IngestService
         $issue->setLastSeenAt(new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
         $issue->setLastEnvironment($event->getEnvironment());
         $issue->setLastRelease($event->getReleaseTag());
+        $issue->setTagsSearch(self::tagsSearch($payload['tags'] ?? null));
         if ($mapped['level'] > $issue->getLevel()) {
             $issue->setLevel($mapped['level']);
         }
@@ -280,6 +281,35 @@ final class IngestService
         $issuesByFingerprint[$fingerprint] = $issue;
 
         return [$issue, true, false];
+    }
+
+    /**
+     * Canonical, lowercase `key=value` lines wrapped in newlines so tag search
+     * can use an exact LIKE without matching substrings inside a value.
+     */
+    private static function tagsSearch(mixed $tags): ?string
+    {
+        if (!\is_array($tags)) {
+            return null;
+        }
+
+        $lines = [];
+        foreach ($tags as $key => $value) {
+            if (!\is_string($key) || trim($key) === '') {
+                continue;
+            }
+            if (!\is_scalar($value)) {
+                continue;
+            }
+            $key = mb_strtolower(trim($key));
+            $value = mb_strtolower(trim((string) $value));
+            if ($key === '' || $value === '') {
+                continue;
+            }
+            $lines[] = $key.'='.$value;
+        }
+
+        return $lines === [] ? null : "\n".implode("\n", $lines)."\n";
     }
 
     /**

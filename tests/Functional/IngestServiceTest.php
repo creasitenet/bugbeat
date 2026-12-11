@@ -309,6 +309,30 @@ final class IngestServiceTest extends WebTestCase
         self::assertSame(1, $em->getRepository(Issue::class)->count(['project' => $project]));
     }
 
+    public function testTagsSearchTracksLatestEventTags(): void
+    {
+        $client = static::createClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $project = $this->createProject($em, 'ingest-tags-search-proj');
+        $ingest = $client->getContainer()->get(IngestService::class);
+
+        $first = $this->errorPayload('RuntimeException', 'boom');
+        $first['tags'] = ['payment_provider' => 'Stripe', 'tenant' => 'Acme'];
+        $ingest->ingestPayloads($project, [$first]);
+
+        $issue = $em->getRepository(Issue::class)->findOneBy(['project' => $project]);
+        self::assertNotNull($issue);
+        self::assertStringContainsString("\npayment_provider=stripe\n", (string) $issue->getTagsSearch());
+        self::assertStringContainsString("\ntenant=acme\n", (string) $issue->getTagsSearch());
+
+        $second = $this->errorPayload('RuntimeException', 'boom');
+        $second['tags'] = ['payment_provider' => 'Adyen'];
+        $ingest->ingestPayloads($project, [$second]);
+
+        self::assertStringContainsString("\npayment_provider=adyen\n", (string) $issue->getTagsSearch());
+        self::assertStringNotContainsString('stripe', (string) $issue->getTagsSearch());
+    }
+
     public function testResolvedInNextReleaseIgnoresSameReleaseAndResolvesOnNewerRelease(): void
     {
         $client = static::createClient();

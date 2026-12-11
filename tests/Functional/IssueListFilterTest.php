@@ -101,6 +101,26 @@ final class IssueListFilterTest extends WebTestCase
         self::assertCount(0, $issues->findFiltered(null, $projectUuid, null, null, null, null, 'production', '2.0.0', 50, 0));
     }
 
+    public function testTagFilterMatchesOnlyExactKeyValue(): void
+    {
+        $client = static::createClient();
+        $this->login($client);
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $project = $this->createProject($em, 'tag-filter-proj');
+        $issue = $this->createIssue($em, $project, 'tagged-issue', IssueLevel::ERROR);
+        $issue->setTagsSearch("\npayment_provider=stripe\ntenant=acme\n");
+        $em->flush();
+
+        $client->request('GET', '/issues?tag=payment_provider=stripe');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('tagged-issue', (string) $client->getResponse()->getContent());
+
+        $client->request('GET', '/issues?tag=payment_provider=adyen');
+        self::assertResponseIsSuccessful();
+        self::assertStringNotContainsString('tagged-issue', (string) $client->getResponse()->getContent());
+    }
+
     public function testInvalidProjectFilterReturnsBadRequest(): void
     {
         $client = static::createClient();

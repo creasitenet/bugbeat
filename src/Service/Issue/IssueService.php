@@ -39,6 +39,7 @@ final class IssueService
         ?string $release = null,
         ?string $sort = null,
         string $sortDir = 'desc',
+        ?string $tag = null,
     ): array {
         $projectUuid = self::projectUuid($projectId);
 
@@ -55,6 +56,7 @@ final class IssueService
             $offset,
             $sort,
             $sortDir,
+            $tag,
         );
     }
 
@@ -67,6 +69,7 @@ final class IssueService
         ?\DateTimeImmutable $until = null,
         ?string $environment = null,
         ?string $release = null,
+        ?string $tag = null,
     ): int {
         $projectUuid = self::projectUuid($projectId);
 
@@ -79,6 +82,7 @@ final class IssueService
             $until,
             $environment,
             $release,
+            $tag,
         );
     }
 
@@ -220,6 +224,7 @@ final class IssueService
             'stack_diverged' => $firstHash !== null && $latestHash !== null && $firstHash !== $latestHash,
             'stacktrace' => $stacktrace,
             'stacktrace_text' => self::stacktraceText($stacktrace),
+            'sparkline' => $this->sparkline($issue),
             'breadcrumbs' => $details['breadcrumbs'],
             'request_details' => $details['request'],
             'user' => $details['user'],
@@ -245,10 +250,42 @@ final class IssueService
         return $payload !== null && $payload !== '' ? $payload : null;
     }
 
+    /**
+     * @return list<array{date: string, count: int, height: int}>
+     */
+    private function sparkline(Issue $issue, int $days = 28): array
+    {
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $start = $now->modify(sprintf('-%d days', max(1, $days) - 1))->setTime(0, 0, 0);
+
+        $counts = [];
+        for ($i = 0; $i < $days; ++$i) {
+            $counts[$start->modify(sprintf('+%d days', $i))->format('Y-m-d')] = 0;
+        }
+
+        foreach ($this->events->receivedAtForIssueSince($issue, $start) as $receivedAt) {
+            $date = $receivedAt->format('Y-m-d');
+            if (isset($counts[$date])) {
+                ++$counts[$date];
+            }
+        }
+
+        $max = max(1, ...array_values($counts));
+        $out = [];
+        foreach ($counts as $date => $count) {
+            $out[] = [
+                'date' => $date,
+                'count' => $count,
+                'height' => $count === 0 ? 0 : (int) max(4, round($count / $max * 100)),
+            ];
+        }
+
+        return $out;
+    }
+
     /** @param list<array<string, mixed>> $frames */
     private static function stacktraceText(array $frames): string
-    {
-        $lines = [];
+    {        $lines = [];
         foreach ($frames as $frame) {
             $lines[] = sprintf(
                 '%s %s:%s',

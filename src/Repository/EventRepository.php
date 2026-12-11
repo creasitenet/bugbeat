@@ -30,6 +30,29 @@ final class EventRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
     }
 
+    /** @return list<\DateTimeImmutable> */
+    public function receivedAtForIssueSince(Issue $issue, \DateTimeImmutable $since): array
+    {
+        $rows = $this->createQueryBuilder('e')
+            ->select('e.receivedAt AS at')
+            ->andWhere('e.issue = :issue')
+            ->andWhere('e.receivedAt >= :since')
+            ->setParameter('issue', $issue)
+            ->setParameter('since', $since, Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->getArrayResult();
+
+        $out = [];
+        foreach ($rows as $row) {
+            $at = $row['at'] ?? null;
+            if ($at instanceof \DateTimeInterface) {
+                $out[] = \DateTimeImmutable::createFromInterface($at);
+            }
+        }
+
+        return $out;
+    }
+
     /** @return list<Event> */
     public function findRecentForIssue(Issue $issue, int $limit = 20): array
     {

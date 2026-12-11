@@ -59,6 +59,9 @@ class Issue
     #[ORM\Column(name: 'resolution_release', length: 128, nullable: true)]
     private ?string $resolutionRelease = null;
 
+    #[ORM\Column(name: 'tags_search', type: Types::TEXT, nullable: true)]
+    private ?string $tagsSearch = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $firstSeenAt;
 
@@ -236,6 +239,18 @@ class Issue
         } else {
             $this->resolutionRelease = mb_substr(trim($resolutionRelease), 0, 128);
         }
+
+        return $this;
+    }
+
+    public function getTagsSearch(): ?string
+    {
+        return $this->tagsSearch;
+    }
+
+    public function setTagsSearch(?string $tagsSearch): self
+    {
+        $this->tagsSearch = $tagsSearch !== null && $tagsSearch !== '' ? $tagsSearch : null;
 
         return $this;
     }

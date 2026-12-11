@@ -58,6 +58,8 @@ only alert channel.
 - Release-aware resolution: `resolved_in_next_release` ignores events from the
   fixed release and older ones, then auto-resolves on a newer release; resolved
   issues only reopen when a newer release regresses.
+- Tag search on the Issues page (`tag:key=value` via the Tag filter) using the
+  latest event tags, plus a compact 28-day occurrence sparkline on issue detail.
 - Issue list filters on `since` / `until` (inclusive), per-row Resolve/Reopen
   actions returning to the filtered list.
 - Post-login **Overview** (`/dashboard`): counts, recent issues, monitors down; README screenshots updated.

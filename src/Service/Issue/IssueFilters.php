@@ -24,6 +24,7 @@ final readonly class IssueFilters
         public ?\DateTimeImmutable $until,
         public ?string $environment,
         public ?string $release,
+        public ?string $tag,
         public ?string $sort,
         public string $sortDir,
         private ?string $severity,
@@ -51,6 +52,7 @@ final readonly class IssueFilters
             until: self::parseDate($request->query->getString('until') ?: null, endOfDay: true),
             environment: $request->query->getString('environment') ?: null,
             release: $request->query->getString('release') ?: null,
+            tag: $request->query->getString('tag') ?: null,
             sort: $sort,
             sortDir: strtolower($request->query->getString('sort_dir', 'desc')) === 'asc' ? 'asc' : 'desc',
             severity: $severity,
@@ -64,6 +66,7 @@ final readonly class IssueFilters
             || $this->levelExact !== null
             || $this->environment !== null
             || $this->release !== null
+            || $this->tag !== null
             || $this->since !== null
             || $this->until !== null
             || $this->status !== null
@@ -86,6 +89,7 @@ final readonly class IssueFilters
             'until' => $this->until?->format(\DateTimeInterface::ATOM),
             'environment' => $this->environment,
             'release' => $this->release,
+            'tag' => $this->tag,
             'sort' => $this->sort,
             'sort_dir' => $this->sortDir,
         ], static fn ($v) => $v !== null && $v !== '');
