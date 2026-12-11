@@ -153,6 +153,7 @@ services:
         "scheduler_default",
         "notifications",
         "maintenance",
+        "-v",
         "--time-limit=3600",
         "--memory-limit=128M",
         "--no-interaction",
