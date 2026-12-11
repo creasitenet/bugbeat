@@ -41,6 +41,17 @@ final class SentryPayloadMapper
     }
 
     /**
+     * Level-only helper for ingest-side filtering (avoids mapping the whole
+     * payload twice).
+     *
+     * @param array<string, mixed> $payload
+     */
+    public static function level(array $payload): int
+    {
+        return self::parseLevel($payload['level'] ?? null);
+    }
+
+    /**
      * Request / client metadata kept as columns so occurrence lists stay useful
      * after full JSON payloads are trimmed.
      *

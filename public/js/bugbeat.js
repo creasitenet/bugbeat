@@ -254,11 +254,6 @@
         el.textContent = relativeSpan(ts, now);
       }
     });
-
-    var poller = window.htmx && document.querySelector('[data-live-poller]');
-    document.querySelectorAll('[data-live-pill]').forEach(function (el) {
-      el.hidden = !poller;
-    });
   }
 
   tickLiveTimestamps();

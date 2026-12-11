@@ -29,6 +29,7 @@ final class IngestService
         private readonly NotificationQueue $notifications,
         private readonly PayloadScrubber $scrubber,
         private readonly LoggerInterface $logger,
+        private readonly int $minLevel = 6,
     ) {
     }
 
@@ -66,6 +67,22 @@ final class IngestService
         int $dropped,
         ?string $fingerprintOverride,
     ): IngestResult {
+        // Level gate: info/debug are not error-tracking material. Keeping the
+        // gate here (not in the SDK) makes it true for every project/DSN.
+        $kept = [];
+        foreach ($payloads as $payload) {
+            if (SentryPayloadMapper::level($payload) < $this->minLevel) {
+                ++$dropped;
+                continue;
+            }
+            $kept[] = $payload;
+        }
+        $payloads = $kept;
+
+        if ($payloads === []) {
+            return new IngestResult([], $dropped);
+        }
+
         /** @var list<array{event: Event, issue: Issue, isNewIssue: bool, reopened: bool, previousCount: int}> $stored */
         $stored = [];
 

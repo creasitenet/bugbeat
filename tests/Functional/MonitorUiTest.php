@@ -108,7 +108,7 @@ final class MonitorUiTest extends WebTestCase
         self::assertStringContainsString('Day buckets appear after the first successful check.', $body);
         self::assertStringContainsString('hx-swap-oob="true"', $body);
         self::assertStringContainsString('no-store', (string) $client->getResponse()->headers->get('Cache-Control'));
-        self::assertStringContainsString('data-live-pill', $body);
+        self::assertStringNotContainsString('data-live-pill', $body);
         self::assertStringContainsString('data-ts-countdown', $body);
     }
 

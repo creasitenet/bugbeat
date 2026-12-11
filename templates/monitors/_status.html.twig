@@ -4,10 +4,4 @@
     <span class="monitor-state is-{{ monitor.status }}">
         <span class="monitor-dot" aria-hidden="true"></span>{{ status_label }}
     </span>
-    {% if not monitor.enabled %}
-        <span class="badge">Paused</span>
-    {% endif %}
-    <span class="live-pill" data-live-pill hidden title="Refreshing while this tab is open">
-        <span class="live-pill-dot" aria-hidden="true"></span>Live
-    </span>
 </span>

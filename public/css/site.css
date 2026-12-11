@@ -1498,42 +1498,6 @@ textarea.input:focus {
 }
 
 /* Revealed by JS once the live poller is active (never shown on a static page). */
-.live-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  background: var(--ok-soft);
-  color: var(--ok);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-.live-pill[hidden] {
-  display: none;
-}
-.live-pill-dot {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 999px;
-  background: currentColor;
-  animation: live-pulse 2s ease-in-out infinite;
-}
-@keyframes live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .live-pill-dot {
-    animation: none;
-  }
-}
 .monitor-live-poller {
   display: none;
 }

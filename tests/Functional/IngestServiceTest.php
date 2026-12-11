@@ -287,6 +287,28 @@ final class IngestServiceTest extends WebTestCase
         self::assertSame(Issue::STATUS_UNRESOLVED, $stored->getStatus());
     }
 
+    public function testDropsEventsBelowWarningLevel(): void
+    {
+        $client = static::createClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $project = $this->createProject($em, 'ingest-level-gate-proj');
+        $ingest = $client->getContainer()->get(IngestService::class);
+
+        $info = $this->errorPayload('InfoError', 'info');
+        $info['level'] = 'info';
+        $debug = $this->errorPayload('DebugError', 'debug');
+        $debug['level'] = 'debug';
+        $warning = $this->errorPayload('WarningError', 'warning');
+        $warning['level'] = 'warning';
+
+        $result = $ingest->ingestPayloads($project, [$info, $debug, $warning]);
+
+        self::assertCount(1, $result->events);
+        self::assertSame(2, $result->dropped);
+        self::assertSame(1, $em->getRepository(Event::class)->count(['project' => $project]));
+        self::assertSame(1, $em->getRepository(Issue::class)->count(['project' => $project]));
+    }
+
     /**
      * @param list<array<string, mixed>>|null $extraFrames
      * @param list<string>|null $fingerprint
