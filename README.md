@@ -37,6 +37,7 @@ Bugbeat is not the right tool. That narrowness is intentional.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — services, ingest/probe flows, data model, retention, failure modes.
 - [`docs/COMPARISON.md`](docs/COMPARISON.md) — Bugbeat vs Sentry self-hosted, GlitchTip, Bugsink, Uptime Kuma, Gatus.
 - [`docs/INGEST.md`](docs/INGEST.md) — Sentry envelope HTTP contract, limits, errors.
+- [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md) — outbound webhook payloads, signature and consumer checklist.
 - [`SECURITY.md`](SECURITY.md) — threat model, DSN handling, proxy/TLS, SSRF guard.
 - [`docs/DESIGN.md`](docs/DESIGN.md) — UI direction and scope.
 
@@ -153,7 +154,7 @@ Duplicate issues can be merged from the issue sidebar. Merged issues are hidden 
 
 The same credentials power uptime alerts: `[uptime] DOWN` and `[uptime] RECOVERED` are sent on status transitions only. Per-monitor alert toggles and chat ID overrides live in **Edit monitor → Alerts**.
 
-Projects and monitors can also send a generic JSON webhook alongside Telegram. Configure the URL in the project/monitor alert settings; set an optional signing secret to receive `X-Bugbeat-Signature: sha256=…`. Events are `issue.new`, `issue.regression`, `issue.threshold`, `monitor.down` and `monitor.recovered`. This is the intended bridge for Logswire or any other consumer.
+Projects and monitors can also send a generic JSON webhook alongside Telegram. Configure the URL in the project/monitor alert settings; set an optional signing secret to receive `X-Bugbeat-Signature: sha256=…`. Events are `issue.new`, `issue.regression`, `issue.threshold`, `monitor.down` and `monitor.recovered`. Payload and signature details: [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md).
 
 ## Uptime monitors
 

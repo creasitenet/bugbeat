@@ -51,7 +51,7 @@ only alert channel.
   not split an issue. Message-only events normalize URLs, UUIDs, IPs, hashes and
   numbers, and hashed JS bundle names are collapsed before fingerprinting.
 - Optional signed JSON webhooks per project and monitor (`issue.*` and
-  `monitor.*` events), running alongside Telegram for Logswire integration.
+  `monitor.*` events), running alongside Telegram for external integrations.
 - Issue page UI polish: integrated mute-duration menu, discreet breadcrumb count,
   denser source context, context-first two-column layout, collapsible recent
   occurrences and a scroll-to-top control.

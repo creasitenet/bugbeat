@@ -29,7 +29,7 @@ final class WebhookNotifierTest extends TestCase
             ->setName('Shop')
             ->setSlug('shop')
             ->setWebhookEnabled(true)
-            ->setWebhookUrl('https://logswire.example/hook')
+            ->setWebhookUrl('https://hooks.example.com/bugbeat')
             ->setWebhookSecret('secret');
         $issue = (new Issue())
             ->setTitle('RuntimeException: boom')
@@ -41,7 +41,7 @@ final class WebhookNotifierTest extends TestCase
         $notifier->sendIssue('issue.new', $project, $issue, $event);
 
         self::assertSame('POST', $captured['method']);
-        self::assertSame('https://logswire.example/hook', $captured['url']);
+        self::assertSame('https://hooks.example.com/bugbeat', $captured['url']);
 
         $body = (string) $captured['options']['body'];
         $payload = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
@@ -61,7 +61,7 @@ final class WebhookNotifierTest extends TestCase
         $client = new MockHttpClient(static fn (): MockResponse => new MockResponse(''));
         $notifier = new WebhookNotifier($client, new NullLogger());
 
-        $project = (new Project())->setName('Shop')->setSlug('shop')->setWebhookUrl('https://logswire.example/hook');
+        $project = (new Project())->setName('Shop')->setSlug('shop')->setWebhookUrl('https://hooks.example.com/bugbeat');
         $issue = (new Issue())->setTitle('boom')->setLevel(8);
         $event = new Event();
 

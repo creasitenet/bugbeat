@@ -214,7 +214,7 @@ final class MonitorUiTest extends WebTestCase
             'url' => 'https://example.org/alerted',
             'interval_sec' => '120',
             'telegram_chat_id' => '-1001234567890',
-            'webhook_url' => 'https://logswire.example/hooks/bugbeat',
+            'webhook_url' => 'https://hooks.example.com/bugbeat',
             'webhook_secret' => 'whsec_test',
         ]);
         $form['telegram_enabled']->untick();
@@ -232,7 +232,7 @@ final class MonitorUiTest extends WebTestCase
         self::assertFalse($reloaded->isAlertOnRecovered());
         self::assertSame('-1001234567890', $reloaded->getTelegramChatId());
         self::assertTrue($reloaded->isWebhookEnabled());
-        self::assertSame('https://logswire.example/hooks/bugbeat', $reloaded->getWebhookUrl());
+        self::assertSame('https://hooks.example.com/bugbeat', $reloaded->getWebhookUrl());
         self::assertSame('whsec_test', $reloaded->getWebhookSecret());
 
         $client->followRedirect();
@@ -240,7 +240,7 @@ final class MonitorUiTest extends WebTestCase
         self::assertStringContainsString('Chat override', $body);
         self::assertStringContainsString('-1001234567890', $body);
         self::assertStringContainsString('Webhook URL', $body);
-        self::assertStringContainsString('https://logswire.example/hooks/bugbeat', $body);
+        self::assertStringContainsString('https://hooks.example.com/bugbeat', $body);
     }
 
     private function csrfToken(KernelBrowser $client, string $monitorId): string

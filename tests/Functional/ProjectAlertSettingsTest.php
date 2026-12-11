@@ -52,7 +52,7 @@ final class ProjectAlertSettingsTest extends WebTestCase
         $form = $crawler->selectButton('Save')->form([
             'name' => 'Webhook Project',
             'telegram_chat_id' => '12345',
-            'webhook_url' => 'https://logswire.example/hooks/bugbeat',
+            'webhook_url' => 'https://hooks.example.com/bugbeat',
             'webhook_secret' => 'whsec_project',
         ]);
         $form['webhook_enabled']->tick();
@@ -63,14 +63,14 @@ final class ProjectAlertSettingsTest extends WebTestCase
         $reloaded = $em->find(Project::class, $project->getId());
         self::assertNotNull($reloaded);
         self::assertTrue($reloaded->isWebhookEnabled());
-        self::assertSame('https://logswire.example/hooks/bugbeat', $reloaded->getWebhookUrl());
+        self::assertSame('https://hooks.example.com/bugbeat', $reloaded->getWebhookUrl());
         self::assertSame('whsec_project', $reloaded->getWebhookSecret());
         self::assertSame('12345', $reloaded->getTelegramChatId());
 
         $client->followRedirect();
         $body = (string) $client->getResponse()->getContent();
         self::assertStringContainsString('Webhook URL', $body);
-        self::assertStringContainsString('https://logswire.example/hooks/bugbeat', $body);
+        self::assertStringContainsString('https://hooks.example.com/bugbeat', $body);
     }
 
     public function testRejectsNonHttpWebhookUrl(): void

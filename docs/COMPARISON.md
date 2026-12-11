@@ -47,7 +47,7 @@ ClickHouse, Kafka, or managed dependency.
 - **Log ingestion, log search, live tail, log archives.** Bugbeat stores error
   events, not a log stream.
 - **Session replay, attachments, profiling.**
-- **Audit SEO, uptime heartbeats, cron monitoring, status pages.**
+- **Audit SEO, status pages.**
 - **Multi-tenant RBAC, teams, billing, managed hosting.**
 
 If you need one of those, use a product built for it. Bugbeat's value is that it

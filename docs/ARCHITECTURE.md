@@ -134,7 +134,7 @@ checks.
    DOWN→UP, and updates `last_error` while down.
 8. Down monitors are re-checked at `interval × 2` (minimum 120 s) to avoid
    hammering a dead host.
-9. The probe writes a heartbeat file for its Docker healthcheck. The scheduler
+9. The probe writes a liveness file for its Docker healthcheck. The scheduler
    clears Doctrine's identity map after each tick so pause/resume changes made
    in the web process are visible to the long-lived probe process.
 
@@ -192,7 +192,7 @@ are Unix seconds UTC because they are compared and bucketed in SQL.
 | Web replica > 1 at boot | Concurrent migrations are possible | Run one web replica; migrate out-of-band for HA |
 
 `/healthz` checks the database only. The Compose healthchecks also watch the
-worker and probe heartbeat files, which are container-local.
+worker and probe liveness files, which are container-local.
 
 ## 8. Security model
 

@@ -73,7 +73,7 @@
         <span class="switch-track" aria-hidden="true"></span>
         <span class="switch-copy">
             <span class="switch-copy-title">Webhook alerts for this monitor</span>
-            <span class="switch-copy-hint muted small">POST DOWN / RECOVERED events to Logswire or another endpoint.</span>
+            <span class="switch-copy-hint muted small">POST DOWN / RECOVERED events to an external endpoint.</span>
         </span>
     </label>
 
@@ -81,7 +81,7 @@
         <span class="field-label">Webhook URL (optional)</span>
         <input type="url" name="webhook_url" maxlength="2048"
                value="{{ form.webhook_url ?? '' }}"
-               placeholder="https://logswire.example/hooks/bugbeat">
+               placeholder="https://example.com/hooks/bugbeat">
         <span class="field-hint">Receives <code>monitor.down</code> and <code>monitor.recovered</code> events.</span>
     </label>
 

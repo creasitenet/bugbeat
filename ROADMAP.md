@@ -45,7 +45,7 @@ If you need those, use a dedicated tool (or a full observability platform).
 - [x] Error and uptime **retention prune** on Symfony Scheduler + Messenger, independent of probes.
 - [x] Compose **`worker`** service (same image as web/probe).
 - [ ] Optional Compose **profile** so stacks without uptime still document minimal services (`web` + `worker` + `postgres`).
-- [ ] Overview hints when **probe** or **worker** heartbeat is stale.
+- [ ] Overview hints when the **probe** or **worker** is stale.
 
 ## Notifications
 

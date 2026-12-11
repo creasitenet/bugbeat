@@ -89,7 +89,7 @@
                 <span class="switch-track" aria-hidden="true"></span>
                 <span class="switch-copy">
                     <span class="switch-copy-title">Webhook alerts for this project</span>
-                    <span class="switch-copy-hint muted small">POST a small JSON event to Logswire or another endpoint.</span>
+                    <span class="switch-copy-hint muted small">POST a small JSON event to an external endpoint.</span>
                 </span>
             </label>
 
@@ -97,7 +97,7 @@
                 <span class="field-label">Webhook URL (optional)</span>
                 <input type="url" name="webhook_url" maxlength="2048"
                        value="{{ project.webhook_url ?? '' }}"
-                       placeholder="https://logswire.example/hooks/bugbeat">
+                       placeholder="https://example.com/hooks/bugbeat">
                 <span class="field-hint">Receives <code>issue.new</code>, <code>issue.regression</code> and <code>issue.threshold</code> events.</span>
             </label>
 
