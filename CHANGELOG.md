@@ -22,5 +22,6 @@ First public release: error tracking + basic HTTP uptime on PostgreSQL.
 ### Notes
 
 - PostgreSQL 16 for production; SQLite for tests.
+- Symfony 8.2, FrankenPHP 1.14, PHP 8.5.
 - Single-tenant, no web signup.
 - No APM, log platform, session replay or multi-tenant RBAC.

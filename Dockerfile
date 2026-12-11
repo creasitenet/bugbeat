@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM dunglas/frankenphp:1.12-php8.5-bookworm AS base
+FROM dunglas/frankenphp:1.14.1-php8.5-bookworm AS base
 
 RUN install-php-extensions \
         intl \
