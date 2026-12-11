@@ -892,6 +892,42 @@ textarea.input:focus {
   text-align: right;
   white-space: nowrap;
 }
+.issues-table .col-level {
+  width: 6rem;
+}
+.issues-table .col-project {
+  width: 11rem;
+}
+.issues-table .col-status {
+  width: 8rem;
+}
+.issues-table .col-events {
+  width: 5.5rem;
+}
+.issues-table .col-last-seen {
+  width: 12rem;
+}
+.issues-table td.col-project,
+.issues-table td.col-status,
+.issues-table td.col-events,
+.issues-table td.col-last-seen {
+  font-size: 0.8rem;
+}
+.issues-table td.col-project {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.issues-table td.col-status,
+.issues-table td.col-events,
+.issues-table td.col-last-seen {
+  white-space: nowrap;
+}
+.issue-status {
+  color: var(--muted);
+}
+.issue-status.is-resolved {
+  color: var(--ok);
+}
 .issue-list-culprit {
   margin-top: 0.2rem;
   color: var(--muted);

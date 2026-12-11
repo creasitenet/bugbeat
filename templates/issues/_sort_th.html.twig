@@ -5,7 +5,8 @@
 {% set is_active = (current_sort == column) %}
 {% set next_dir = (is_active and current_dir == 'desc') ? 'asc' : 'desc' %}
 {% set params = filters|merge({sort: column, sort_dir: next_dir, page: 1}) %}
-<th scope="col" class="issues-sort-th{% if is_active %} is-sorted{% endif %}">
+{% set th_class = th_class|default('') %}
+<th scope="col" class="issues-sort-th{% if is_active %} is-sorted{% endif %}{% if th_class %} {{ th_class }}{% endif %}">
     <a class="issues-sort-link"
        href="{{ path('issues_list', params) }}"
        hx-get="{{ path('issues_list', params) }}"

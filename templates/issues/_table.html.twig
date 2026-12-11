@@ -30,41 +30,41 @@
     <table class="issues-table">
         <thead>
             <tr>
-                {% include 'issues/_sort_th.html.twig' with {column: 'level', label: 'Level', filters: filters} only %}
-                {% include 'issues/_sort_th.html.twig' with {column: 'title', label: 'Title', filters: filters} only %}
-                {% include 'issues/_sort_th.html.twig' with {column: 'project', label: 'Project', filters: filters} only %}
-                {% include 'issues/_sort_th.html.twig' with {column: 'status', label: 'Status', filters: filters} only %}
-                {% include 'issues/_sort_th.html.twig' with {column: 'count', label: 'Count', filters: filters} only %}
-                {% include 'issues/_sort_th.html.twig' with {column: 'last_seen', label: 'Last seen', filters: filters} only %}
+                {% include 'issues/_sort_th.html.twig' with {column: 'level', label: 'Level', filters: filters, th_class: 'col-level'} only %}
+                {% include 'issues/_sort_th.html.twig' with {column: 'title', label: 'Title', filters: filters, th_class: 'col-title'} only %}
+                {% include 'issues/_sort_th.html.twig' with {column: 'project', label: 'Project', filters: filters, th_class: 'col-project'} only %}
+                {% include 'issues/_sort_th.html.twig' with {column: 'status', label: 'Status', filters: filters, th_class: 'col-status'} only %}
+                {% include 'issues/_sort_th.html.twig' with {column: 'count', label: 'Events', filters: filters, th_class: 'col-events'} only %}
+                {% include 'issues/_sort_th.html.twig' with {column: 'last_seen', label: 'Last seen', filters: filters, th_class: 'col-last-seen'} only %}
                 <th class="col-actions"><span class="visually-hidden">Actions</span></th>
             </tr>
         </thead>
         <tbody>
             {% for item in items %}
                 <tr>
-                    <td><span class="badge" data-level="{{ item.level_label }}">{{ item.level_label }}</span></td>
-                    <td>
+                    <td class="col-level"><span class="badge" data-level="{{ item.level_label }}">{{ item.level_label }}</span></td>
+                    <td class="col-title">
                         <a href="{{ path('issues_get', {id: item.id}) }}">{{ item.title ?: item.fingerprint }}</a>
                         {% if item.culprit %}
                             <div class="issue-list-culprit"><code>{{ item.culprit }}</code></div>
                         {% endif %}
                     </td>
-                    <td>
+                    <td class="col-project">
                         {% if item.project %}
                             <a href="{{ path('projects_get', {id: item.project.id}) }}">{{ item.project.name }}</a>
                         {% else %}
                             <span class="muted">—</span>
                         {% endif %}
                     </td>
-                    <td>
+                    <td class="col-status">
                         {% if item.status == 'resolved' %}
-                            <span class="badge ok">resolved</span>
+                            <span class="issue-status is-resolved">Resolved</span>
                         {% else %}
-                            <span class="badge">{{ item.status }}</span>
+                            <span class="issue-status">Unresolved</span>
                         {% endif %}
                     </td>
-                    <td>{{ item.count }}</td>
-                    <td>{% include '_time_utc.html.twig' with {at: item.last_seen_at} only %}</td>
+                    <td class="col-events">{{ item.count }}</td>
+                    <td class="col-last-seen">{% include '_time_utc.html.twig' with {at: item.last_seen_at} only %}</td>
                     <td class="col-actions">
                         <form method="post" class="inline-form"
                               action="{{ path(item.status == 'resolved' ? 'issues_unresolve' : 'issues_resolve', {id: item.id}) }}">
