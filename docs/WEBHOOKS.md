@@ -4,6 +4,10 @@ Bugbeat can POST a small JSON event to an external HTTP endpoint when an issue
 or a monitor changes state. Webhooks are configured per project and per monitor;
 they are independent from Telegram, so both channels can be enabled together.
 
+This is an **outbound integration hook**, not a generic inbound webhook platform
+for end users. The intended use is a private connector between Bugbeat and
+another backend you operate.
+
 ## Why use a webhook?
 
 A webhook lets another system consume Bugbeat events without polling or reading

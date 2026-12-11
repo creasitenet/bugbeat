@@ -9,16 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 First public release: **errors + uptime** on PostgreSQL, with Telegram as the
 only alert channel.
 
-### Changed
-
-- **Renamed the project from Logswire to Bugbeat.** The code, schema and Sentry
-  protocol are unchanged; the brand and deployment identifiers are not.
-  `LOGSWIRE_*` environment variables are now `BUGBEAT_*`; the Docker image,
-  Compose project, containers, networks and volumes use `bugbeat`; the default
-  database and user are `bugbeat`; the session cookie is `BUGBEATSESSID`.
-  Existing deployments must update `.env` and migrate the Postgres database and
-  role (or keep the old values for the first cutover).
-
 ### Added
 
 - **Uptime monitors**: HTTP(S) checks with HEAD→GET fallback, accepted 2xx/3xx,
