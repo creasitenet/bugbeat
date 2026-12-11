@@ -47,6 +47,9 @@ only alert channel.
   `info` instead of falling back to `error`.
 - Time-based issue muting (`1h`, `24h`, `7d`, `30d`): muted issues stay visible
   but stop sending new/regression/threshold alerts until they expire.
+- Grouping no longer includes source line numbers, so adding unrelated lines does
+  not split an issue. Message-only events normalize URLs, UUIDs, IPs, hashes and
+  numbers, and hashed JS bundle names are collapsed before fingerprinting.
 - Issue list filters on `since` / `until` (inclusive), per-row Resolve/Reopen
   actions returning to the filtered list.
 - Post-login **Overview** (`/dashboard`): counts, recent issues, monitors down; README screenshots updated.

@@ -215,10 +215,9 @@ final class SentryPayloadMapper
                     continue;
                 }
                 $parts[] = sprintf(
-                    '%s:%s:%s',
-                    (string) ($frame['filename'] ?? ''),
-                    (string) ($frame['function'] ?? ''),
-                    (string) ($frame['lineno'] ?? ''),
+                    '%s:%s',
+                    self::normalizeFile((string) ($frame['filename'] ?? $frame['abs_path'] ?? '')),
+                    (string) ($frame['function'] ?? $frame['module'] ?? ''),
                 );
                 if (($frame['in_app'] ?? false) === true) {
                     break;
@@ -227,10 +226,39 @@ final class SentryPayloadMapper
         }
 
         if ($parts === []) {
-            $parts[] = self::extractMessage($payload, $exception);
+            $parts[] = self::normalizeMessage(self::extractMessage($payload, $exception));
         }
 
         return hash('sha256', implode('|', $parts));
+    }
+
+    /**
+     * Drop build/query noise so a redeploy does not create a new issue just
+     * because a bundle hash changed. Line numbers are deliberately excluded.
+     */
+    private static function normalizeFile(string $file): string
+    {
+        $file = preg_replace('/[?#].*$/', '', $file) ?? $file;
+        $file = preg_replace('/[-.][a-f0-9]{8,}(?=\.[a-z0-9]+$)/i', '', $file) ?? $file;
+
+        return $file;
+    }
+
+    /**
+     * Normalize variable-looking parts of a message-only event, in the spirit
+     * of Sentry/Bugsink value normalization.
+     */
+    private static function normalizeMessage(string $message): string
+    {
+        $message = preg_replace('/https?:\/\/\S+/i', '<url>', $message) ?? $message;
+        $message = preg_replace('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', '<email>', $message) ?? $message;
+        $message = preg_replace('/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i', '<uuid>', $message) ?? $message;
+        $message = preg_replace('/\b(?:\d{1,3}\.){3}\d{1,3}\b/', '<ip>', $message) ?? $message;
+        $message = preg_replace('/\b[0-9a-f]{24,64}\b/i', '<hash>', $message) ?? $message;
+        $message = preg_replace('/"[^"]{1,80}"|\'[^\']{1,80}\'/', '<str>', $message) ?? $message;
+        $message = preg_replace('/\b\d+(?:\.\d+)?(?:ms|s|m|h|d)?\b/i', '<num>', $message) ?? $message;
+
+        return trim(preg_replace('/\s+/', ' ', $message) ?? $message);
     }
 
     private static function parseLevel(mixed $raw): int
