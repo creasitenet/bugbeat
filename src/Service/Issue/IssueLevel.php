@@ -24,10 +24,10 @@ final class IssueLevel
         }
 
         return match (strtolower($raw)) {
-            'fatal', 'critical' => self::FATAL,
+            'fatal', 'critical', 'alert', 'emergency' => self::FATAL,
             'error' => self::ERROR,
             'warning', 'warn' => self::WARNING,
-            'info', 'log' => self::INFO,
+            'log', 'info', 'notice' => self::INFO,
             'debug' => self::DEBUG,
             'trace' => self::TRACE,
             default => is_numeric($raw) ? max(0, min(10, (int) $raw)) : null,

@@ -130,6 +130,17 @@ HTTP ingest details: [`docs/INGEST.md`](docs/INGEST.md).
 No SDK wired yet? `./scripts/demo-traffic.sh --dsn '<dsn>'` pushes realistic
 grouped demo events (PHP/browser exceptions, tags, releases, `--loop` mode).
 
+### Levels
+
+Sentry events carry a level (`fatal`, `error`, `warning`, `info`, `debug`; some
+SDKs also emit the legacy JS `log` level). Exceptions default to `error`, while
+`captureMessage` usually defaults to `info`. Bugbeat accepts all of them.
+
+`BUGBEAT_INGEST_MIN_LEVEL` is a **noise gate** applied before storage: the
+default `6` drops `info`/`debug`/`trace`. Lower it to keep those levels; the
+Issues filter and each project's alert threshold then expose the same values.
+`log` is stored in the `info` bucket.
+
 ## Optional: Telegram alerts
 
 Set `BUGBEAT_TELEGRAM_BOT_TOKEN` and `BUGBEAT_TELEGRAM_CHAT_ID` in `.env`, restart. One message per **new** issue (not per repeat). Test from **Settings → Send test message**.

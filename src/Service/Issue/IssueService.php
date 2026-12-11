@@ -21,6 +21,7 @@ final class IssueService
         private readonly IssueRepository $issues,
         private readonly EventRepository $events,
         private readonly StacktraceReader $stacktraces,
+        private readonly PayloadDetailsReader $payloadDetails,
     ) {
     }
 
@@ -115,6 +116,22 @@ final class IssueService
         return $issue;
     }
 
+    public function muteUntil(Issue $issue, \DateTimeImmutable $until): Issue
+    {
+        $issue->muteUntil($until);
+        $this->em->flush();
+
+        return $issue;
+    }
+
+    public function unmute(Issue $issue): Issue
+    {
+        $issue->unmute();
+        $this->em->flush();
+
+        return $issue;
+    }
+
     /** @return list<\App\Entity\Event> */
     public function recentEvents(Issue $issue, int $limit = 20): array
     {
@@ -137,6 +154,8 @@ final class IssueService
             'fingerprint' => $issue->getFingerprint(),
             'first_seen_at' => $issue->getFirstSeenAt()->format(\DateTimeInterface::ATOM),
             'last_seen_at' => $issue->getLastSeenAt()->format(\DateTimeInterface::ATOM),
+            'muted_until' => $issue->getMutedUntil()?->format(\DateTimeInterface::ATOM),
+            'is_muted' => $issue->isMuted(),
             'project' => $project ? [
                 'id' => $project->getId(),
                 'name' => $project->getName(),
@@ -153,13 +172,15 @@ final class IssueService
         $payload = $latest?->getPayload();
         $firstHash = $this->events->findFirstWithStackHash($issue)?->getStackHash();
         $latestHash = $latest?->getStackHash();
-        $stacktrace = $this->stacktraces->frames($payload);
+        $stacktrace = $this->stacktraces->latestFrames($payload);
+        $details = $this->payloadDetails->read($payload);
 
         return [
             ...$this->serializeListItem($issue),
             'exception_type' => $latest?->getExceptionType(),
             'exception_value' => $latest?->getExceptionValue(),
             'message' => $latest?->getMessage(),
+            'exceptions' => $this->stacktraces->exceptions($payload),
             'platform' => $latest?->getPlatform(),
             'environment' => $latest?->getEnvironment(),
             'release' => $latest?->getReleaseTag(),
@@ -175,6 +196,9 @@ final class IssueService
             'stack_diverged' => $firstHash !== null && $latestHash !== null && $firstHash !== $latestHash,
             'stacktrace' => $stacktrace,
             'stacktrace_text' => self::stacktraceText($stacktrace),
+            'breadcrumbs' => $details['breadcrumbs'],
+            'request_details' => $details['request'],
+            'user' => $details['user'],
             'latest_event_id' => $latest?->getId(),
             'has_payload' => $payload !== null && $payload !== '',
             'occurrences' => array_map($this->serializeOccurrenceSummary(...), $events),

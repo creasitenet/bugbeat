@@ -57,7 +57,9 @@
                         {% endif %}
                     </td>
                     <td class="col-status">
-                        {% if item.status == 'resolved' %}
+                        {% if item.is_muted %}
+                            <span class="issue-status is-muted" title="Muted until {{ item.muted_until }}">Muted</span>
+                        {% elseif item.status == 'resolved' %}
                             <span class="issue-status is-resolved">Resolved</span>
                         {% else %}
                             <span class="issue-status">Unresolved</span>

@@ -17,6 +17,9 @@
                 {% if issue.culprit %}<code class="issue-culprit">{{ issue.culprit }}</code>{% endif %}
                 <span>{{ issue.count }} occurrence{{ issue.count == 1 ? '' : 's' }}</span>
                 <span>last {% include '_time_utc.html.twig' with {at: issue.last_seen_at} only %}</span>
+                {% if issue.muted_until %}
+                    <span class="badge muted" title="No alerts until this time">muted until {% include '_time_utc.html.twig' with {at: issue.muted_until} only %}</span>
+                {% endif %}
                 {% if issue.stack_diverged %}
                     <span class="badge down" title="Latest stacktrace differs from the first occurrence">Stack changed</span>
                 {% endif %}
@@ -55,6 +58,21 @@
                     <span>{{ issue.exception_value ?: issue.message }}</span>
                 </p>
             {% endif %}
+            {% if issue.exceptions|length > 1 %}
+                <div class="exception-chain">
+                    <h3>Exception chain <span class="muted small">oldest → newest</span></h3>
+                    <ol>
+                        {% for exception in issue.exceptions %}
+                            <li class="{% if loop.last %}is-current{% endif %}">
+                                <span class="exception-chain-type">{{ exception.type ?? 'Exception' }}</span>
+                                {% if exception.value %}<span class="exception-chain-value">{{ exception.value }}</span>{% endif %}
+                                {% if exception.handled is same as(false) %}<span class="badge down">unhandled</span>{% endif %}
+                                {% if exception.mechanism %}<span class="muted small">{{ exception.mechanism }}</span>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            {% endif %}
             {% if issue.stacktrace %}
                 {% include 'issues/_stacktrace.html.twig' with {
                     stacktrace: issue.stacktrace,
@@ -65,6 +83,28 @@
                 <p class="muted">No stacktrace on the latest occurrence.</p>
             {% endif %}
         </article>
+
+        {% if issue.breadcrumbs|length > 0 %}
+            <article class="issue-panel">
+                <h2>Breadcrumbs <span class="muted small">{{ issue.breadcrumbs|length }}</span></h2>
+                <ol class="event-breadcrumbs">
+                    {% for crumb in issue.breadcrumbs %}
+                        <li class="event-breadcrumb">
+                            <div class="event-breadcrumb-meta">
+                                {% if crumb.timestamp %}
+                                    <span class="event-breadcrumb-time">{% include '_time_utc.html.twig' with {at: crumb.timestamp} only %}</span>
+                                {% endif %}
+                                {% if crumb.level %}<span class="badge" data-level="{{ crumb.level }}">{{ crumb.level }}</span>{% endif %}
+                                {% if crumb.category %}<code>{{ crumb.category }}</code>{% endif %}
+                                {% if crumb.type %}<span class="muted small">{{ crumb.type }}</span>{% endif %}
+                            </div>
+                            {% if crumb.message %}<p class="event-breadcrumb-message">{{ crumb.message }}</p>{% endif %}
+                            {% if crumb.data %}<pre class="event-breadcrumb-data">{{ crumb.data }}</pre>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            </article>
+        {% endif %}
 
         <aside class="issue-detail-side">
             <div class="issue-panel">
@@ -90,6 +130,42 @@
                     <div><dt>Last seen</dt><dd>{% include '_time_utc.html.twig' with {at: issue.last_seen_at} only %}</dd></div>
                 </dl>
             </div>
+
+            {% if issue.user|length > 0 %}
+                <div class="issue-panel">
+                    <h2>User</h2>
+                    <dl class="issue-context-dl">
+                        {% for field, value in issue.user %}
+                            <div><dt>{{ field|replace({'_': ' '})|title }}</dt><dd>{{ value }}</dd></div>
+                        {% endfor %}
+                    </dl>
+                </div>
+            {% endif %}
+
+            {% if issue.request_details.headers|length > 0 or issue.request_details.query_string or issue.request_details.body %}
+                <div class="issue-panel">
+                    <h2>Request details</h2>
+                    {% if issue.request_details.query_string %}
+                        <p class="issue-request-line"><span class="muted">Query</span> <code>{{ issue.request_details.query_string }}</code></p>
+                    {% endif %}
+                    {% if issue.request_details.headers|length > 0 %}
+                        <details class="issue-details">
+                            <summary>Headers ({{ issue.request_details.headers|length }})</summary>
+                            <dl class="issue-context-dl">
+                                {% for name, value in issue.request_details.headers %}
+                                    <div><dt>{{ name }}</dt><dd><code>{{ value }}</code></dd></div>
+                                {% endfor %}
+                            </dl>
+                        </details>
+                    {% endif %}
+                    {% if issue.request_details.body %}
+                        <details class="issue-details">
+                            <summary>Body</summary>
+                            <pre class="issue-request-body">{{ issue.request_details.body }}</pre>
+                        </details>
+                    {% endif %}
+                </div>
+            {% endif %}
 
             {% if issue.tags|length > 0 %}
                 <div class="issue-panel">

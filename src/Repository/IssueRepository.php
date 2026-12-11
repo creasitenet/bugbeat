@@ -96,7 +96,10 @@ final class IssueRepository extends ServiceEntityRepository
         ?string $environment,
         ?string $release,
     ): void {
-        if ($status !== null && $status !== '') {
+        if ($status === 'muted') {
+            $qb->andWhere('i.mutedUntil > :mutedNow')
+                ->setParameter('mutedNow', new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        } elseif ($status !== null && $status !== '') {
             $qb->andWhere('i.status = :status')->setParameter('status', $status);
         }
         if ($projectId !== null) {

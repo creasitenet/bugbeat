@@ -85,7 +85,7 @@
         <aside class="project-side">
             <article class="project-detail">
                 <h2>Alerts</h2>
-                {% set level_labels = {10: 'fatal', 8: 'error', 6: 'warning', 4: 'info', 2: 'debug'} %}
+                {% set level_labels = {10: 'fatal', 8: 'error', 6: 'warning', 4: 'info', 2: 'debug', 0: 'trace'} %}
                 <dl class="settings-dl">
                     <dt>Telegram</dt>
                     <dd>{{ project.telegram_enabled ? 'on' : 'off' }}</dd>

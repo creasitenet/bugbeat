@@ -52,6 +52,9 @@ class Issue
     #[ORM\Column(length: 128, nullable: true)]
     private ?string $lastRelease = null;
 
+    #[ORM\Column(name: 'muted_until', nullable: true)]
+    private ?\DateTimeImmutable $mutedUntil = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $firstSeenAt;
 
@@ -185,6 +188,36 @@ class Issue
         }
 
         return $this;
+    }
+
+    public function getMutedUntil(): ?\DateTimeImmutable
+    {
+        return $this->mutedUntil;
+    }
+
+    public function muteUntil(\DateTimeImmutable $until): self
+    {
+        $this->mutedUntil = $until->setTimezone(new \DateTimeZone('UTC'));
+
+        return $this;
+    }
+
+    public function unmute(): self
+    {
+        $this->mutedUntil = null;
+
+        return $this;
+    }
+
+    public function isMuted(?\DateTimeImmutable $now = null): bool
+    {
+        if ($this->mutedUntil === null) {
+            return false;
+        }
+
+        $now ??= new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+
+        return $this->mutedUntil > $now;
     }
 
     public function getFirstSeenAt(): \DateTimeImmutable

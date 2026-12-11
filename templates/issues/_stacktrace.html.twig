@@ -11,6 +11,21 @@
             <li class="{% if frame.in_app %}in-app{% else %}frame-system{% endif %}">
                 <span class="stack-fn">{{ frame.function ?: '(anonymous)' }}</span>
                 <code class="stack-file">{{ frame.filename ?? frame.abs_path ?? '<internal>' }}{% if frame.lineno %}:{{ frame.lineno }}{% endif %}</code>
+                {% if frame.context|default([])|length > 0 %}
+                    <pre class="stack-context">{% for line in frame.context %}<span class="stack-context-line{% if line.current %} is-current{% endif %}">{% if line.number is not null %}<span class="stack-context-lineno">{{ line.number }}</span>{% endif %}{{ line.text }}</span>
+{% endfor %}</pre>
+                {% endif %}
+                {% if frame.vars|default([])|length > 0 %}
+                    <details class="stack-vars">
+                        <summary>Variables ({{ frame.vars|length }})</summary>
+                        <dl>
+                            {% for name, value in frame.vars %}
+                                <dt>{{ name }}</dt>
+                                <dd><code>{{ value }}</code></dd>
+                            {% endfor %}
+                        </dl>
+                    </details>
+                {% endif %}
             </li>
         {% endfor %}
     </ol>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Ingest;
 
+use App\Service\Issue\IssueLevel;
+
 /**
  * Maps a Sentry event JSON payload to issue/event fields.
  */
@@ -239,17 +241,19 @@ final class SentryPayloadMapper
         }
         if (\is_string($raw)) {
             return match (strtolower($raw)) {
-                'fatal' => 10,
-                'error' => 8,
-                'warning', 'warn' => 6,
-                'info' => 4,
-                'debug' => 2,
-                'trace' => 0,
-                default => 8,
+                'fatal', 'critical', 'alert', 'emergency' => IssueLevel::FATAL,
+                'error' => IssueLevel::ERROR,
+                'warning', 'warn' => IssueLevel::WARNING,
+                // Sentry's JS SDK exposes a legacy "log" level; Bugbeat stores
+                // it in the info bucket so it is never mistaken for an error.
+                'log', 'info', 'notice' => IssueLevel::INFO,
+                'debug' => IssueLevel::DEBUG,
+                'trace' => IssueLevel::TRACE,
+                default => IssueLevel::ERROR,
             };
         }
 
-        return 8;
+        return IssueLevel::ERROR;
     }
 
     private static function parseTimestamp(mixed $raw): ?\DateTimeImmutable

@@ -56,13 +56,16 @@
             </label>
 
             <label class="field">
-                <span class="field-label">Minimum level</span>
+                <span class="field-label">Minimum level for alerts</span>
                 <select name="alert_min_level">
                     <option value="10" {% if project.alert_min_level == 10 %}selected{% endif %}>Fatal</option>
                     <option value="8" {% if project.alert_min_level == 8 %}selected{% endif %}>Error</option>
                     <option value="6" {% if project.alert_min_level == 6 %}selected{% endif %}>Warning</option>
+                    <option value="4" {% if project.alert_min_level == 4 %}selected{% endif %}>Info</option>
+                    <option value="2" {% if project.alert_min_level == 2 %}selected{% endif %}>Debug</option>
+                    <option value="0" {% if project.alert_min_level == 0 %}selected{% endif %}>Trace</option>
                 </select>
-                <span class="field-hint">Bugbeat stores every Sentry level, but alerts start at warning. Info and debug stay visible in Issues.</span>
+                <span class="field-hint">Alerts fire at or above this level. Events below <code>BUGBEAT_INGEST_MIN_LEVEL</code> are discarded before they can alert.</span>
             </label>
 
             <label class="field">

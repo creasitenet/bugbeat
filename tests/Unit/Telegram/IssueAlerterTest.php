@@ -148,6 +148,26 @@ final class IssueAlerterTest extends TestCase
         $alerter->onThreshold($project, $issue, $this->event(8));
     }
 
+    public function testMutedIssueDoesNotRenotifyReopened(): void
+    {
+        $telegram = $this->createMock(TelegramChannel::class);
+        $telegram->expects(self::never())->method('notify');
+
+        $project = $this->project()->setAlertOnRegression(true);
+        $issue = $this->issue()->muteUntil(new \DateTimeImmutable('+1 hour'));
+        (new IssueAlerter($telegram, new NullLogger()))->onReopenedIssue($project, $issue, $this->event(8));
+    }
+
+    public function testMutedIssueDoesNotSendThresholdAlert(): void
+    {
+        $telegram = $this->createMock(TelegramChannel::class);
+        $telegram->expects(self::never())->method('notify');
+
+        $project = $this->project()->setAlertThresholdCount(5);
+        $issue = $this->issue()->setCount(5)->muteUntil(new \DateTimeImmutable('+1 hour'));
+        (new IssueAlerter($telegram, new NullLogger()))->onThreshold($project, $issue, $this->event(8));
+    }
+
     public function testUsesProjectChatOverride(): void
     {
         $telegram = $this->createMock(TelegramChannel::class);

@@ -84,7 +84,7 @@ final class ProjectService
             ->setTelegramEnabled($telegramEnabled)
             ->setAlertOnNew($alertOnNew)
             ->setAlertOnRegression($alertOnRegression)
-            ->setAlertMinLevel(max(IssueLevel::WARNING, min(IssueLevel::FATAL, $alertMinLevel)))
+            ->setAlertMinLevel(max(IssueLevel::TRACE, min(IssueLevel::FATAL, $alertMinLevel)))
             ->setAlertThresholdCount($alertThresholdCount)
             ->setTelegramChatId($telegramChatId);
 

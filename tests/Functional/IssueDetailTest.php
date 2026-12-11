@@ -83,16 +83,33 @@ final class IssueDetailTest extends WebTestCase
             'request' => [
                 'url' => 'https://shop.example/checkout',
                 'method' => 'POST',
-                'headers' => ['User-Agent' => 'IssueDetailTestBrowser/1.0'],
+                'query_string' => 'step=pay',
+                'headers' => ['User-Agent' => 'IssueDetailTestBrowser/1.0', 'X-Request-Id' => 'req-42'],
+                'data' => ['order_id' => 42],
             ],
-            'user' => ['ip_address' => '192.0.2.44'],
+            'user' => ['id' => 'usr_42', 'email' => 'buyer@example.com', 'ip_address' => '192.0.2.44'],
+            'breadcrumbs' => ['values' => [[
+                'timestamp' => 1_794_397_163.129,
+                'category' => 'http',
+                'level' => 'info',
+                'message' => 'POST /checkout/pay',
+            ]]],
             'contexts' => ['browser' => ['name' => 'Firefox']],
             'exception' => [
                 'values' => [[
                     'type' => 'CheckoutError',
                     'value' => 'checkout failed',
                     'stacktrace' => ['frames' => [
-                        ['filename' => 'src/Checkout.php', 'function' => 'pay', 'lineno' => 12, 'in_app' => true],
+                        [
+                            'filename' => 'src/Checkout.php',
+                            'function' => 'pay',
+                            'lineno' => 12,
+                            'in_app' => true,
+                            'pre_context' => ['$amount = 10;'],
+                            'context_line' => 'throw new CheckoutError();',
+                            'post_context' => ['return;'],
+                            'vars' => ['amount' => 10],
+                        ],
                     ]],
                 ]],
             ],
@@ -112,6 +129,20 @@ final class IssueDetailTest extends WebTestCase
         self::assertStringContainsString('192.0.2.44', $crawler->filter('.occurrence-history')->text());
         self::assertStringContainsString('IssueDetailTestBrowser', $crawler->filter('.issue-context-dl')->text());
         self::assertCount(0, $crawler->filter('.occurrence-row'));
+
+        self::assertGreaterThan(0, $crawler->filter('.stack-context')->count());
+        self::assertStringContainsString('throw new CheckoutError();', $crawler->filter('.stack-context')->text());
+        self::assertGreaterThan(0, $crawler->filter('.stack-vars')->count());
+        self::assertStringContainsString('amount', $crawler->filter('.stack-vars')->text());
+
+        self::assertGreaterThan(0, $crawler->filter('.event-breadcrumb')->count());
+        self::assertStringContainsString('POST /checkout/pay', $crawler->filter('.event-breadcrumbs')->text());
+
+        $sideText = $crawler->filter('.issue-detail-side')->text();
+        self::assertStringContainsString('usr_42', $sideText);
+        self::assertStringContainsString('buyer@example.com', $sideText);
+        self::assertStringContainsString('req-42', $sideText);
+        self::assertStringContainsString('step=pay', $sideText);
 
         $copy = $crawler->filter('button[data-copy-label="Copy stacktrace"]');
         self::assertCount(1, $copy);
@@ -166,6 +197,47 @@ final class IssueDetailTest extends WebTestCase
         self::assertGreaterThan(0, $crawler->filter('.issue-panel .stacktrace li')->count());
         self::assertStringNotContainsString('No stacktrace', $crawler->filter('.issue-panel')->first()->text());
         self::assertStringContainsString('production', $crawler->filter('.issue-context-dl')->text());
+    }
+
+    public function testMuteAndUnmuteFromIssueDetail(): void
+    {
+        $client = static::createClient();
+        $this->login($client);
+
+        $project = $this->createProject('mute-'.bin2hex(random_bytes(4)));
+        $this->postEnvelope($client, $project, [
+            'level' => 'error',
+            'message' => 'mute smoke',
+            'exception' => ['values' => [['type' => 'MuteError', 'value' => 'mute smoke']]],
+        ]);
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $issue = $em->getRepository(\App\Entity\Issue::class)->findOneBy(['project' => $project]);
+        self::assertNotNull($issue);
+
+        $crawler = $client->request('GET', '/issues/'.$issue->getId());
+        $client->submit($crawler->selectButton('Mute')->form(['duration' => '1h']));
+        self::assertResponseRedirects('/issues/'.$issue->getId());
+
+        $em->clear();
+        $muted = $em->find(\App\Entity\Issue::class, $issue->getId());
+        self::assertNotNull($muted);
+        self::assertTrue($muted->isMuted());
+        self::assertNotNull($muted->getMutedUntil());
+
+        $client->request('GET', '/issues?status=muted');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('MuteError: mute smoke', (string) $client->getResponse()->getContent());
+
+        $crawler = $client->request('GET', '/issues/'.$issue->getId());
+        $client->submit($crawler->selectButton('Unmute')->form());
+        self::assertResponseRedirects('/issues/'.$issue->getId());
+
+        $em->clear();
+        $unmuted = $em->find(\App\Entity\Issue::class, $issue->getId());
+        self::assertNotNull($unmuted);
+        self::assertFalse($unmuted->isMuted());
+        self::assertNull($unmuted->getMutedUntil());
     }
 
     private function login(\Symfony\Bundle\FrameworkBundle\KernelBrowser $client): void

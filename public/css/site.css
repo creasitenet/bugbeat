@@ -680,6 +680,10 @@ textarea.input:focus {
   background: var(--danger-soft);
   color: var(--danger);
 }
+.badge.muted {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
 
 /* ——— Filters & tables ——— */
 
@@ -922,6 +926,19 @@ textarea.input:focus {
 }
 .issue-status.is-resolved {
   color: var(--ok);
+}
+.issue-status.is-muted {
+  color: var(--warn);
+}
+.issue-mute-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.issue-mute-form .filter-select {
+  padding: 0.45rem 2rem 0.45rem 0.6rem;
+  font-size: 0.82rem;
+  min-width: 6.5rem;
 }
 .issue-list-culprit {
   margin-top: 0.2rem;
@@ -1248,6 +1265,173 @@ textarea.input:focus {
   color: var(--muted);
   font-size: 0.9em;
   overflow-wrap: anywhere;
+}
+.stack-context {
+  margin: 0.45rem 0 0;
+  padding: 0.45rem 0;
+  background: var(--console);
+  color: var(--console-text);
+  border: 1px solid var(--console-line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.stack-context-line {
+  display: block;
+  padding: 0 0.65rem;
+  border-left: 2px solid transparent;
+  white-space: pre;
+}
+.stack-context-line.is-current {
+  background: rgba(14, 143, 158, 0.16);
+  border-left-color: var(--accent);
+}
+.stack-context-lineno {
+  display: inline-block;
+  width: 2.4rem;
+  margin-right: 0.75rem;
+  color: var(--muted-2);
+  text-align: right;
+  user-select: none;
+}
+.stack-vars {
+  margin: 0.4rem 0 0.1rem;
+  font-size: 0.78rem;
+}
+.stack-vars summary {
+  cursor: pointer;
+  color: var(--accent-deep);
+  font-size: 0.8rem;
+}
+.stack-vars dl {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) minmax(0, 1fr);
+  gap: 0.3rem 0.8rem;
+  margin: 0.45rem 0 0;
+  padding: 0.55rem 0.7rem;
+  background: rgba(14, 143, 158, 0.06);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+}
+.stack-vars dt {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.stack-vars dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stack-vars dd code {
+  font-size: 0.95em;
+}
+.exception-chain {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.8rem;
+  background: color-mix(in srgb, var(--panel) 70%, var(--console) 30%);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius);
+}
+.exception-chain h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.exception-chain ol {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+}
+.exception-chain-type {
+  font-weight: 600;
+  color: var(--console-cyan);
+}
+.exception-chain-value {
+  margin-left: 0.3rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.event-breadcrumbs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.82rem;
+}
+.event-breadcrumb {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line-subtle);
+}
+.event-breadcrumb:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.event-breadcrumb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+}
+.event-breadcrumb-time {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.event-breadcrumb-message {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+.event-breadcrumb-data {
+  margin: 0.35rem 0 0;
+  padding: 0.5rem 0.6rem;
+  background: var(--console);
+  color: var(--console-text);
+  border: 1px solid var(--console-line);
+  border-radius: var(--radius);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 12rem;
+}
+.issue-details {
+  margin-top: 0.4rem;
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 0.4rem;
+}
+.issue-details summary {
+  cursor: pointer;
+  color: var(--accent-deep);
+  font-size: 0.82rem;
+}
+.issue-details .issue-context-dl {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  gap: 0.35rem;
+}
+.issue-request-line {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.issue-request-body {
+  margin: 0.45rem 0 0;
+  padding: 0.55rem 0.65rem;
+  background: var(--console);
+  color: var(--console-text);
+  border: 1px solid var(--console-line);
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 14rem;
 }
 .occurrence-json {
   font-size: 0.75rem;

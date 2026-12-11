@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/issues')]
@@ -119,6 +120,42 @@ final class IssueController extends AbstractController
         }
 
         return JsonResponse::fromJsonString($payload);
+    }
+
+    #[Route('/{id}/mute', name: 'issues_mute', methods: ['POST'])]
+    public function mute(string $id, Request $request): Response
+    {
+        $this->guardCsrf($request, self::CSRF_TOKEN);
+
+        $issue = $this->issues->get($this->uuidOr404($id));
+        $duration = $request->request->getString('duration', '24h');
+        $seconds = match ($duration) {
+            '1h' => 3600,
+            '24h' => 86400,
+            '7d' => 604800,
+            '30d' => 2592000,
+            default => throw new BadRequestHttpException('Invalid mute duration.'),
+        };
+
+        $this->issues->muteUntil(
+            $issue,
+            (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->modify(sprintf('+%d seconds', $seconds)),
+        );
+        $this->addFlash('success', sprintf('Issue muted for %s.', $duration));
+
+        return $this->redirectToRoute('issues_get', ['id' => $id]);
+    }
+
+    #[Route('/{id}/unmute', name: 'issues_unmute', methods: ['POST'])]
+    public function unmute(string $id, Request $request): Response
+    {
+        $this->guardCsrf($request, self::CSRF_TOKEN);
+
+        $issue = $this->issues->get($this->uuidOr404($id));
+        $this->issues->unmute($issue);
+        $this->addFlash('success', 'Issue unmuted.');
+
+        return $this->redirectToRoute('issues_get', ['id' => $id]);
     }
 
     #[Route('/{id}/resolve', name: 'issues_resolve', methods: ['POST'])]

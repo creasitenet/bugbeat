@@ -44,6 +44,7 @@
                 hx-trigger="change">
             <option value="all"        {% if filters.status is defined and filters.status == 'all' %}selected{% endif %}>All statuses</option>
             <option value="unresolved" {% if filters.status == 'unresolved' %}selected{% endif %}>Unresolved</option>
+            <option value="muted"      {% if filters.status == 'muted' %}selected{% endif %}>Muted</option>
             <option value="resolved"   {% if filters.status == 'resolved' %}selected{% endif %}>Resolved</option>
         </select>
         <details class="filters-more" {% if advanced_count > 0 %}open{% endif %}>
@@ -58,6 +59,9 @@
                     <option value="fatal" {% if filters.severity|default('') == 'fatal' %}selected{% endif %}>Fatal</option>
                     <option value="error" {% if filters.severity|default('') == 'error' %}selected{% endif %}>Error</option>
                     <option value="warn"  {% if filters.severity|default('') == 'warn' %}selected{% endif %}>Warning</option>
+                    <option value="info"  {% if filters.severity|default('') == 'info' %}selected{% endif %}>Info</option>
+                    <option value="debug" {% if filters.severity|default('') == 'debug' %}selected{% endif %}>Debug</option>
+                    <option value="trace" {% if filters.severity|default('') == 'trace' %}selected{% endif %}>Trace</option>
                 </select>
                 <input type="text" name="environment" value="{{ filters.environment ?? '' }}" placeholder="Environment" class="filter-input" autocomplete="off" aria-label="Environment"
                        {{ issues_hx_attrs|raw }}

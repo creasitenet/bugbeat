@@ -40,6 +40,13 @@ only alert channel.
   the project's Telegram alert settings.
 - Per-project and per-monitor Telegram alert settings, including chat ID
   overrides that reuse the global bot token.
+- Issue detail now surfaces chained exceptions, source context, local variables,
+  breadcrumbs, request headers/body and Sentry user data from the stored payload.
+- Level handling is consistent end to end: every Sentry level is available in
+  the Issues filter and project alert threshold, and the JS `log` level maps to
+  `info` instead of falling back to `error`.
+- Time-based issue muting (`1h`, `24h`, `7d`, `30d`): muted issues stay visible
+  but stop sending new/regression/threshold alerts until they expire.
 - Issue list filters on `since` / `until` (inclusive), per-row Resolve/Reopen
   actions returning to the filtered list.
 - Post-login **Overview** (`/dashboard`): counts, recent issues, monitors down; README screenshots updated.

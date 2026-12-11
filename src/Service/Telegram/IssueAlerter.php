@@ -24,6 +24,9 @@ final class IssueAlerter
 
     public function onNewIssue(Project $project, Issue $issue, Event $event): void
     {
+        if ($issue->isMuted()) {
+            return;
+        }
         if (!$project->isTelegramEnabled() || !$project->isAlertOnNew()) {
             return;
         }
@@ -36,6 +39,9 @@ final class IssueAlerter
 
     public function onReopenedIssue(Project $project, Issue $issue, Event $event): void
     {
+        if ($issue->isMuted()) {
+            return;
+        }
         if (!$project->isTelegramEnabled() || !$project->isAlertOnRegression()) {
             return;
         }
@@ -48,6 +54,9 @@ final class IssueAlerter
 
     public function onThreshold(Project $project, Issue $issue, Event $event): void
     {
+        if ($issue->isMuted()) {
+            return;
+        }
         if (!$project->isTelegramEnabled()) {
             return;
         }
