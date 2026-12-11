@@ -107,10 +107,28 @@ final class IssueService
 
     public function setStatus(Issue $issue, string $status): Issue
     {
-        if (!\in_array($status, [Issue::STATUS_UNRESOLVED, Issue::STATUS_RESOLVED], true)) {
-            throw new BadRequestHttpException('Status must be unresolved or resolved.');
+        if (!\in_array($status, [Issue::STATUS_UNRESOLVED, Issue::STATUS_RESOLVED, Issue::STATUS_RESOLVED_NEXT], true)) {
+            throw new BadRequestHttpException('Status must be unresolved, resolved or resolved_next.');
         }
         $issue->setStatus($status);
+        $this->em->flush();
+
+        return $issue;
+    }
+
+    public function resolve(Issue $issue, bool $nextRelease = false): Issue
+    {
+        $issue->setResolutionRelease($issue->getLastRelease());
+        $issue->setStatus($nextRelease ? Issue::STATUS_RESOLVED_NEXT : Issue::STATUS_RESOLVED);
+        $this->em->flush();
+
+        return $issue;
+    }
+
+    public function unresolve(Issue $issue): Issue
+    {
+        $issue->setStatus(Issue::STATUS_UNRESOLVED);
+        $issue->setResolutionRelease(null);
         $this->em->flush();
 
         return $issue;
@@ -147,6 +165,12 @@ final class IssueService
             'id' => $issue->getId(),
             'title' => $issue->getTitle(),
             'status' => $issue->getStatus(),
+            'status_label' => match ($issue->getStatus()) {
+                Issue::STATUS_RESOLVED_NEXT => 'Resolved in next release',
+                Issue::STATUS_RESOLVED => 'Resolved',
+                default => 'Unresolved',
+            },
+            'resolution_release' => $issue->getResolutionRelease(),
             'level' => $issue->getLevel(),
             'level_label' => IssueLevel::label($issue->getLevel()),
             'count' => $issue->getCount(),

@@ -244,6 +244,34 @@ final class IssueDetailTest extends WebTestCase
         self::assertNull($unmuted->getMutedUntil());
     }
 
+    public function testResolveInNextReleaseFromIssueDetail(): void
+    {
+        $client = static::createClient();
+        $this->login($client);
+
+        $project = $this->createProject('release-next-'.bin2hex(random_bytes(4)));
+        $this->postEnvelope($client, $project, [
+            'level' => 'error',
+            'message' => 'release smoke',
+            'release' => '1.2.3',
+            'exception' => ['values' => [['type' => 'ReleaseError', 'value' => 'release smoke']]],
+        ]);
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $issue = $em->getRepository(\App\Entity\Issue::class)->findOneBy(['project' => $project]);
+        self::assertNotNull($issue);
+
+        $crawler = $client->request('GET', '/issues/'.$issue->getId());
+        $client->submit($crawler->selectButton('Resolve in next release')->form());
+        self::assertResponseRedirects('/issues/'.$issue->getId());
+
+        $em->clear();
+        $reloaded = $em->find(\App\Entity\Issue::class, $issue->getId());
+        self::assertNotNull($reloaded);
+        self::assertSame(\App\Entity\Issue::STATUS_RESOLVED_NEXT, $reloaded->getStatus());
+        self::assertSame('1.2.3', $reloaded->getResolutionRelease());
+    }
+
     private function login(\Symfony\Bundle\FrameworkBundle\KernelBrowser $client): void
     {
         $em = $client->getContainer()->get(EntityManagerInterface::class);

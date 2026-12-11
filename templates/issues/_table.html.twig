@@ -59,6 +59,8 @@
                     <td class="col-status">
                         {% if item.is_muted %}
                             <span class="issue-status is-muted" title="Muted until {{ item.muted_until }}">Muted</span>
+                        {% elseif item.status == 'resolved_next' %}
+                            <span class="issue-status is-pending" title="Will resolve after release {{ item.resolution_release ?? 'current' }}">Next release</span>
                         {% elseif item.status == 'resolved' %}
                             <span class="issue-status is-resolved">Resolved</span>
                         {% else %}

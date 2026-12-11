@@ -55,6 +55,9 @@ only alert channel.
 - Issue page UI polish: integrated mute-duration menu, discreet breadcrumb count,
   denser source context, context-first two-column layout, collapsible recent
   occurrences and a scroll-to-top control.
+- Release-aware resolution: `resolved_in_next_release` ignores events from the
+  fixed release and older ones, then auto-resolves on a newer release; resolved
+  issues only reopen when a newer release regresses.
 - Issue list filters on `since` / `until` (inclusive), per-row Resolve/Reopen
   actions returning to the filtered list.
 - Post-login **Overview** (`/dashboard`): counts, recent issues, monitors down; README screenshots updated.

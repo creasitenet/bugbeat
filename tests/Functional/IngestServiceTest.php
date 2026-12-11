@@ -309,6 +309,56 @@ final class IngestServiceTest extends WebTestCase
         self::assertSame(1, $em->getRepository(Issue::class)->count(['project' => $project]));
     }
 
+    public function testResolvedInNextReleaseIgnoresSameReleaseAndResolvesOnNewerRelease(): void
+    {
+        $client = static::createClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $project = $this->createProject($em, 'ingest-release-next-proj');
+        $ingest = $client->getContainer()->get(IngestService::class);
+
+        $ingest->ingestPayloads($project, [$this->errorPayload('RuntimeException', 'boom', release: '1.0.0')]);
+        $issue = $em->getRepository(Issue::class)->findOneBy(['project' => $project]);
+        self::assertNotNull($issue);
+
+        $issue->setStatus(Issue::STATUS_RESOLVED_NEXT);
+        $issue->setResolutionRelease('1.0.0');
+        $em->flush();
+
+        $ingest->ingestPayloads($project, [$this->errorPayload('RuntimeException', 'boom', release: '1.0.0')]);
+        self::assertSame(Issue::STATUS_RESOLVED_NEXT, $issue->getStatus());
+
+        $ingest->ingestPayloads($project, [$this->errorPayload('RuntimeException', 'boom', release: '1.1.0')]);
+        self::assertSame(Issue::STATUS_RESOLVED, $issue->getStatus());
+        self::assertSame('1.1.0', $issue->getResolutionRelease());
+
+        $ingest->ingestPayloads($project, [$this->errorPayload('RuntimeException', 'boom', release: '1.2.0')]);
+        self::assertSame(Issue::STATUS_UNRESOLVED, $issue->getStatus());
+        self::assertNull($issue->getResolutionRelease());
+    }
+
+    public function testResolvedIssueIgnoresOlderReleaseAndReopensOnNewerRelease(): void
+    {
+        $client = static::createClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $project = $this->createProject($em, 'ingest-release-resolved-proj');
+        $ingest = $client->getContainer()->get(IngestService::class);
+
+        $ingest->ingestPayloads($project, [$this->errorPayload('RuntimeException', 'boom', release: '2.0.0')]);
+        $issue = $em->getRepository(Issue::class)->findOneBy(['project' => $project]);
+        self::assertNotNull($issue);
+
+        $issue->setStatus(Issue::STATUS_RESOLVED);
+        $issue->setResolutionRelease('2.0.0');
+        $em->flush();
+
+        $ingest->ingestPayloads($project, [$this->errorPayload('RuntimeException', 'boom', release: '1.9.0')]);
+        self::assertSame(Issue::STATUS_RESOLVED, $issue->getStatus());
+
+        $ingest->ingestPayloads($project, [$this->errorPayload('RuntimeException', 'boom', release: '2.1.0')]);
+        self::assertSame(Issue::STATUS_UNRESOLVED, $issue->getStatus());
+        self::assertNull($issue->getResolutionRelease());
+    }
+
     /**
      * @param list<array<string, mixed>>|null $extraFrames
      * @param list<string>|null $fingerprint

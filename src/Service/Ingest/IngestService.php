@@ -156,6 +156,7 @@ final class IngestService
     ): array {
         $mapped = SentryPayloadMapper::map($payload, $fingerprintOverride);
         $context = SentryPayloadMapper::mapContext($payload);
+        $release = isset($payload['release']) ? (string) $payload['release'] : null;
 
         [$issue, $isNew, $reopened] = $this->findOrCreateIssue(
             $project,
@@ -164,6 +165,7 @@ final class IngestService
             $mapped['title'],
             $mapped['level'],
             $mapped['culprit'],
+            $release,
         );
 
         $sdkName = $payload['sdk']['name'] ?? null;
@@ -233,6 +235,7 @@ final class IngestService
         string $title,
         int $level,
         ?string $culprit,
+        ?string $release,
     ): array {
         $existing = $issuesByFingerprint[$fingerprint] ?? $this->issues->findOneBy([
             'project' => $project,
@@ -240,9 +243,23 @@ final class IngestService
         ]);
         if ($existing instanceof Issue) {
             $issuesByFingerprint[$fingerprint] = $existing;
-            $reopened = $existing->getStatus() === Issue::STATUS_RESOLVED;
-            if ($reopened) {
-                $existing->setStatus(Issue::STATUS_UNRESOLVED);
+            $reopened = false;
+            $status = $existing->getStatus();
+
+            if ($status === Issue::STATUS_RESOLVED_NEXT) {
+                // Still in the rollout window: do not reopen or alert. Seeing a
+                // newer release lets us move from "next release" to resolved.
+                if (self::isReleaseAfter($release, $existing->getResolutionRelease())) {
+                    $existing->setStatus(Issue::STATUS_RESOLVED);
+                    $existing->setResolutionRelease($release ?? $existing->getResolutionRelease());
+                }
+            } elseif ($status === Issue::STATUS_RESOLVED) {
+                // Ignore events from the release that was fixed or older ones.
+                if (self::isReleaseAfter($release, $existing->getResolutionRelease())) {
+                    $existing->setStatus(Issue::STATUS_UNRESOLVED);
+                    $existing->setResolutionRelease(null);
+                    $reopened = true;
+                }
             }
 
             return [$existing, false, $reopened];
@@ -263,6 +280,31 @@ final class IngestService
         $issuesByFingerprint[$fingerprint] = $issue;
 
         return [$issue, true, false];
+    }
+
+    /**
+     * True when we cannot prove the event came from the fixed release or an
+     * older one. Semver tags use version_compare; other tags fall back to
+     * exact-string matching.
+     */
+    private static function isReleaseAfter(?string $eventRelease, ?string $resolvedRelease): bool
+    {
+        if ($eventRelease === null || $eventRelease === '') {
+            return true;
+        }
+        if ($resolvedRelease === null || $resolvedRelease === '') {
+            return true;
+        }
+        if ($eventRelease === $resolvedRelease) {
+            return false;
+        }
+
+        $semver = '/^v?\d+(?:\.\d+){0,3}(?:[-+][0-9A-Za-z.-]+)?$/';
+        if (preg_match($semver, $eventRelease) === 1 && preg_match($semver, $resolvedRelease) === 1) {
+            return version_compare(ltrim($eventRelease, 'vV'), ltrim($resolvedRelease, 'vV'), '>');
+        }
+
+        return true;
     }
 
     private function assertProjectActive(Project $project): void

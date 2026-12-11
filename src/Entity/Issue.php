@@ -19,6 +19,7 @@ class Issue
 {
     public const STATUS_UNRESOLVED = 'unresolved';
     public const STATUS_RESOLVED = 'resolved';
+    public const STATUS_RESOLVED_NEXT = 'resolved_next';
 
     #[ORM\Id]
     #[ORM\Column(type: 'guid', unique: true)]
@@ -54,6 +55,9 @@ class Issue
 
     #[ORM\Column(name: 'muted_until', nullable: true)]
     private ?\DateTimeImmutable $mutedUntil = null;
+
+    #[ORM\Column(name: 'resolution_release', length: 128, nullable: true)]
+    private ?string $resolutionRelease = null;
 
     #[ORM\Column]
     private \DateTimeImmutable $firstSeenAt;
@@ -218,6 +222,22 @@ class Issue
         $now ??= new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
 
         return $this->mutedUntil > $now;
+    }
+
+    public function getResolutionRelease(): ?string
+    {
+        return $this->resolutionRelease;
+    }
+
+    public function setResolutionRelease(?string $resolutionRelease): self
+    {
+        if ($resolutionRelease === null || trim($resolutionRelease) === '') {
+            $this->resolutionRelease = null;
+        } else {
+            $this->resolutionRelease = mb_substr(trim($resolutionRelease), 0, 128);
+        }
+
+        return $this;
     }
 
     public function getFirstSeenAt(): \DateTimeImmutable

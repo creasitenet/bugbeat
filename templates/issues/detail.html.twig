@@ -20,6 +20,9 @@
                 {% if issue.muted_until %}
                     <span class="badge muted" title="No alerts until this time">muted until {% include '_time_utc.html.twig' with {at: issue.muted_until} only %}</span>
                 {% endif %}
+                {% if issue.status == 'resolved_next' %}
+                    <span class="badge pending" title="Will resolve automatically when a release after {{ issue.release ?: 'the current one' }} arrives">resolved in next release</span>
+                {% endif %}
                 {% if issue.stack_diverged %}
                     <span class="badge down" title="Latest stacktrace differs from the first occurrence">Stack changed</span>
                 {% endif %}
@@ -112,7 +115,10 @@
             <div class="issue-panel">
                 <h2>Context</h2>
                 <dl class="issue-context-dl">
-                    <div><dt>Status</dt><dd>{{ issue.status }}</dd></div>
+                    <div><dt>Status</dt><dd>{{ issue.status_label }}</dd></div>
+                    {% if issue.resolution_release %}
+                        <div><dt>Resolution</dt><dd>release <code>{{ issue.resolution_release }}</code></dd></div>
+                    {% endif %}
                     <div><dt>Environment</dt><dd>{{ issue.environment ?? '—' }}</dd></div>
                     <div><dt>Release</dt><dd>{{ issue.release ?? '—' }}</dd></div>
                     <div><dt>Platform</dt><dd>{{ issue.platform ?? '—' }}</dd></div>

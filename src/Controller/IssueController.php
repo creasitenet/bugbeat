@@ -164,16 +164,18 @@ final class IssueController extends AbstractController
         $this->guardCsrf($request, self::CSRF_TOKEN);
 
         $issue = $this->issues->get($this->uuidOr404($id));
-        $this->issues->setStatus($issue, 'resolved');
+        $nextRelease = $request->request->getBoolean('next_release');
+        $this->issues->resolve($issue, $nextRelease);
+        $message = $nextRelease ? 'Issue will resolve in the next release.' : 'Issue marked as resolved.';
 
         if ($request->headers->get('HX-Request')) {
             return $this->render('issues/_actions.html.twig', [
                 'issue' => $this->issues->serializeDetail($issue),
-                'flash' => ['success', 'Issue marked as resolved.'],
+                'flash' => ['success', $message],
             ]);
         }
 
-        $this->addFlash('success', 'Issue marked as resolved.');
+        $this->addFlash('success', $message);
 
         return $this->redirect($this->listRedirect($request) ?? $this->generateUrl('issues_get', ['id' => $id]));
     }
@@ -184,7 +186,7 @@ final class IssueController extends AbstractController
         $this->guardCsrf($request, self::CSRF_TOKEN);
 
         $issue = $this->issues->get($this->uuidOr404($id));
-        $this->issues->setStatus($issue, 'unresolved');
+        $this->issues->unresolve($issue);
 
         if ($request->headers->get('HX-Request')) {
             return $this->render('issues/_actions.html.twig', [

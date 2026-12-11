@@ -44,6 +44,7 @@
                 hx-trigger="change">
             <option value="all"        {% if filters.status is defined and filters.status == 'all' %}selected{% endif %}>All statuses</option>
             <option value="unresolved" {% if filters.status == 'unresolved' %}selected{% endif %}>Unresolved</option>
+            <option value="resolved_next" {% if filters.status == 'resolved_next' %}selected{% endif %}>Resolved in next release</option>
             <option value="muted"      {% if filters.status == 'muted' %}selected{% endif %}>Muted</option>
             <option value="resolved"   {% if filters.status == 'resolved' %}selected{% endif %}>Resolved</option>
         </select>

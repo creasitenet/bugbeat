@@ -684,6 +684,10 @@ textarea.input:focus {
   background: var(--warn-soft);
   color: var(--warn);
 }
+.badge.pending {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
 
 /* ——— Filters & tables ——— */
 
@@ -929,6 +933,9 @@ textarea.input:focus {
 }
 .issue-status.is-muted {
   color: var(--warn);
+}
+.issue-status.is-pending {
+  color: var(--accent-deep);
 }
 .issue-mute-form {
   display: inline-block;

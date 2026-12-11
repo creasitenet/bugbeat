@@ -31,6 +31,17 @@
             {{ csrf.input('issue_action') }}
             <button type="submit" class="btn btn-primary">Mark as resolved</button>
         </form>
+        {% if issue.release %}
+            <form method="post" action="{{ path('issues_resolve', {id: issue.id}) }}"
+                  hx-post="{{ path('issues_resolve', {id: issue.id}) }}"
+                  hx-target="#issue-actions"
+                  hx-swap="outerHTML"
+                  title="Keep this issue open until a release after {{ issue.release }} arrives">
+                {{ csrf.input('issue_action') }}
+                <input type="hidden" name="next_release" value="1">
+                <button type="submit" class="btn">Resolve in next release</button>
+            </form>
+        {% endif %}
     {% else %}
         <form method="post" action="{{ path('issues_unresolve', {id: issue.id}) }}"
               hx-post="{{ path('issues_unresolve', {id: issue.id}) }}"

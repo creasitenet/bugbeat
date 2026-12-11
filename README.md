@@ -147,7 +147,7 @@ Set `BUGBEAT_TELEGRAM_BOT_TOKEN` and `BUGBEAT_TELEGRAM_CHAT_ID` in `.env`, resta
 
 Each project and each monitor can override the destination chat ID while reusing the same bot token. Add the bot to the target group/channel first; a single bot can message several chats, but Bugbeat sends each alert to exactly one destination (override or global fallback).
 
-Resolved issues reopen automatically when a new event arrives. Enable **Alert when a resolved issue comes back** in the project's alert settings to also send an alert on that transition (disabled by default).
+Resolved issues reopen automatically when a new event arrives. Enable **Alert when a resolved issue comes back** in the project's alert settings to also send an alert on that transition (disabled by default). When an issue is resolved with a release, events from that release or older are ignored; only newer releases can reopen it. **Resolve in next release** stays quiet during the rollout and auto-resolves when a newer release arrives.
 
 The same credentials power uptime alerts: `[uptime] DOWN` and `[uptime] RECOVERED` are sent on status transitions only. Per-monitor alert toggles and chat ID overrides live in **Edit monitor → Alerts**.
 
