@@ -2,7 +2,7 @@
 
 Notable changes. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-12
 
 First public release: error tracking + basic HTTP uptime on PostgreSQL.
 
