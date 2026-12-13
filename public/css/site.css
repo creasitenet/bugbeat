@@ -1279,12 +1279,16 @@ textarea.input:focus {
 }
 
 .settings-panel,
-.project-detail {
+.project-detail,
+.monitor-alert-card {
   background: var(--panel);
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-lg);
   padding: 1.15rem 1.25rem;
   box-shadow: var(--shadow-sm);
+}
+.monitor-alert-card {
+  margin-bottom: 0;
 }
 
 .settings-layout {
