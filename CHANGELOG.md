@@ -2,6 +2,13 @@
 
 Notable changes. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.2] - 2026-12-15
+
+### Fixed
+
+- Install PostgreSQL 16 client tools in the Docker image so `app:db:backup` and
+  `app:db:restore` work against PostgreSQL 16 servers.
+
 ## [2.1.1] - 2026-12-13
 
 ### Fixed
